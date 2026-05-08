@@ -1,0 +1,3129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lil Enaya</title>
+<style>
+/* =========================================================
+   THEME TOKENS
+   ========================================================= */
+:root {
+  --rose:        #D3968C;
+  --rose-light:  #E5B5AD;
+  --rose-dark:   #A06C63;
+  --rose-deeper: #8a5d54;
+  --green:       #0A3323;
+  --teal:        #105666;
+  --sage:        #839958;
+  --cream:       #F7F4D5;
+  --bg:          #1a1a1a;
+  --shell-w: 420px;
+  --shell-h: 520px;
+  --screen-w: 245px;
+  --screen-h: 290px;
+  --screen-top: 90px;
+  --char-height: 76%;     /* portion of the screen the character fills (tweak to taste) */
+  --char-bottom: 8px;     /* lifts the character so her feet sit on the screen, not below it */
+  --face-scale:  0.64;    /* shrinks the wider face PNGs to match outfit-body footprint */
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* =========================================================
+   SHELL + SCREEN LAYOUT
+   ========================================================= */
+.wrap {
+  position: relative;
+  width: var(--shell-w);
+  height: var(--shell-h);
+}
+
+.shell {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+
+/* Decorative side hearts — pulse gently, offset between the two so it feels alive */
+.shell-heart path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heartPulse 2.2s ease-in-out infinite;
+}
+.shell-heart-right path { animation-delay: 1.1s; }
+
+@keyframes heartPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.18); }
+}
+
+.screen {
+  position: absolute;
+  top: var(--screen-top);
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--screen-w);
+  height: var(--screen-h);
+  background: var(--green);
+  border-radius: 20px;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  transition: opacity 0.3s ease;
+  z-index: 1;
+}
+.scene.fade-out { opacity: 0; }
+
+/* =========================================================
+   CHARACTER
+   ========================================================= */
+.character-wrap {
+  position: absolute;
+  bottom: var(--char-bottom); /* offset to hide transparent padding below the feet */
+  left: 50%;
+  transform: translateX(-50%);
+  height: var(--char-height);
+  z-index: 2;
+  transition: left 0.3s ease;
+  pointer-events: none;
+}
+
+/* Face sprites are on a wider canvas than outfit bodies; shrink once here so
+   every animation on .character (walk, bounce, happy) never has to repeat
+   scale() in every @keyframes — that was causing brief full-size flashes. */
+.character-scalewrap {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform: scale(1);
+  transform-origin: bottom center;
+  pointer-events: none;
+}
+.character-scalewrap.is-face {
+  transform: scale(var(--face-scale, 0.64));
+}
+
+.character {
+  height: 100%;
+  width: auto;
+  display: block;
+  animation: idleBounce 2s ease-in-out infinite;
+  image-rendering: crisp-edges;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-user-drag: none;
+  user-select: none;
+  transform-origin: bottom center;
+}
+
+.cup {
+  position: absolute;
+  bottom: 38%;
+  right: -6px;
+  font-size: 18px;
+  display: none;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.3));
+  animation: cupBob 2s ease-in-out infinite;
+}
+
+@keyframes idleBounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+@keyframes cupBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* walk cycle: 3-frame lean (placeholder; swap when real walk frames exist) */
+@keyframes walkLean {
+  0%   { transform: rotate(-4deg); }
+  50%  { transform: rotate(0); }
+  100% { transform: rotate(4deg); }
+}
+
+@keyframes walkOut {
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(220%); }
+}
+@keyframes walkIn {
+  from { transform: translateX(-220%); }
+  to   { transform: translateX(-50%); }
+}
+
+.character-wrap.walk-out { animation: walkOut 0.3s ease-in forwards; }
+.character-wrap.walk-in  { animation: walkIn  0.3s ease-out forwards; }
+
+.character-wrap.walk-out .character,
+.character-wrap.walk-in  .character {
+  animation: walkLean 0.15s linear infinite;
+}
+
+/* outfit carousel slide (closet only) */
+@keyframes outfitOutLeft  {
+  from { transform: translateX(-50%);  opacity: 1; }
+  to   { transform: translateX(-200%); opacity: 0; }
+}
+@keyframes outfitOutRight {
+  from { transform: translateX(-50%); opacity: 1; }
+  to   { transform: translateX(100%); opacity: 0; }
+}
+@keyframes outfitInRight {
+  from { transform: translateX(100%);  opacity: 0; }
+  to   { transform: translateX(-50%);  opacity: 1; }
+}
+@keyframes outfitInLeft {
+  from { transform: translateX(-200%); opacity: 0; }
+  to   { transform: translateX(-50%);  opacity: 1; }
+}
+.character-wrap.outfit-out-left  { animation: outfitOutLeft  0.25s ease-in forwards; }
+.character-wrap.outfit-out-right { animation: outfitOutRight 0.25s ease-in forwards; }
+.character-wrap.outfit-in-left   { animation: outfitInLeft   0.25s ease-out forwards; }
+.character-wrap.outfit-in-right  { animation: outfitInRight  0.25s ease-out forwards; }
+
+/* happy jump + sparkles */
+@keyframes happyJump {
+  0%, 100% { transform: translateY(0); }
+  30%      { transform: translateY(-18px) scale(1.05); }
+  60%      { transform: translateY(0); }
+}
+.character-wrap.happy .character {
+  animation: happyJump 0.6s ease-out;
+}
+
+/* idle expression blink (subtle) */
+@keyframes idleBlink {
+  0%, 100% { filter: brightness(1) saturate(1); }
+  20%, 80% { filter: brightness(1.08) saturate(1.15); }
+}
+.character-wrap.idle-blink .character {
+  animation: idleBounce 2s ease-in-out infinite, idleBlink 0.6s ease-in-out;
+}
+
+/* mood overlays */
+@keyframes sadDroop {
+  0%, 100% { transform: rotate(-2deg) translateY(3px); }
+  50%      { transform: rotate(-3deg) translateY(5px); }
+}
+.character-wrap.sad .character {
+  animation: sadDroop 3s ease-in-out infinite;
+  filter: saturate(0.65) brightness(0.92);
+}
+.character-wrap.sleepy .character {
+  animation: idleBounce 4.5s ease-in-out infinite;
+  opacity: 0.88;
+}
+.character-wrap.sleepy::before {
+  content: '💤';
+  position: absolute;
+  top: 8%;
+  right: -8px;
+  font-size: 14px;
+  animation: zFloat 2s ease-in-out infinite;
+  z-index: 5;
+}
+@keyframes zFloat {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50%      { transform: translateY(-6px); opacity: 0.4; }
+}
+
+/* sparkle burst (cafe order / outfit unlock) */
+.sparkle {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  font-size: 16px;
+  pointer-events: none;
+  animation: sparkle 0.8s ease-out forwards;
+}
+@keyframes sparkle {
+  0%   { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.3); opacity: 0; }
+}
+
+/* =========================================================
+   HUD: stats + coins (top of screen)
+   ========================================================= */
+.hud {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 5;
+  pointer-events: none;
+  font-size: 11px;
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(10,51,35,0.6);
+  padding: 4px 7px;
+  border-radius: 10px;
+  color: white;
+  backdrop-filter: blur(2px);
+}
+.stat-row {
+  display: flex;
+  gap: 1px;
+  letter-spacing: 1px;
+  font-size: 11px;
+  line-height: 1;
+}
+.heart.full   { color: #ff5f7a; }
+.heart.empty  { color: rgba(255,255,255,0.45); }
+.star.full    { color: #ffd84d; }
+.star.empty   { color: rgba(255,255,255,0.45); }
+
+.coins {
+  background: rgba(247,244,213, 0.92);
+  color: var(--green);
+  padding: 4px 9px;
+  border-radius: 14px;
+  font-weight: bold;
+  font-size: 11px;
+}
+
+/* =========================================================
+   PER-SCREEN UI (cafe / campus / closet)
+   ========================================================= */
+.screen-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.screen-ui > * { pointer-events: auto; }
+
+/* Cafe menu card */
+.menu-card {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(247,244,213, 0.94);
+  border: 2px solid var(--rose);
+  border-radius: 10px;
+  padding: 6px;
+  width: 96px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(10,51,35,0.25);
+}
+.menu-title {
+  font-weight: bold;
+  font-size: 10px;
+  color: var(--green);
+  margin-bottom: 5px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.menu-pick {
+  display: block;
+  width: 100%;
+  background: var(--cream);
+  border: 1px dashed var(--sage);
+  padding: 4px 5px;
+  border-radius: 5px;
+  margin-bottom: 4px;
+  font-size: 9px;
+  color: var(--green);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background 0.15s, transform 0.08s, border-color 0.15s;
+}
+.menu-pick:hover  { background: white; border-style: solid; border-color: var(--rose); }
+.menu-pick:active { transform: scale(0.96); }
+.menu-pick.shake  { animation: shake 0.4s; }
+.menu-pick:last-child { margin-bottom: 0; }
+
+.pick-name {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 1px;
+  text-transform: lowercase;
+  line-height: 1.18;
+  letter-spacing: 0.2px;
+}
+.pick-cost {
+  display: inline-flex;
+  align-items: center;
+  font-size: 8.5px;
+  color: var(--rose-dark);
+  font-weight: bold;
+  letter-spacing: 0.3px;
+}
+.pick-cost .icon-coin {
+  width: 9px;
+  height: 9px;
+  margin-left: 2px;
+  vertical-align: -1px;
+}
+
+/* Campus buttons */
+.big-btn {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--rose);
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 18px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #a06c63;
+  letter-spacing: 0.5px;
+  transition: transform 0.1s;
+}
+.big-btn:hover  { background: #c08278; }
+.big-btn:active { transform: translate(-50%, -50%) translateY(2px); box-shadow: 0 1px 0 #a06c63; }
+
+/* =========================================================
+   CLOSET CAROUSEL UI
+   ========================================================= */
+.closet-ui {
+  position: absolute;
+  inset: 0;
+}
+
+.outfit-label {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(247, 244, 213, 0.92);
+  border: 1.5px solid var(--rose);
+  border-radius: 12px;
+  padding: 4px 10px;
+  text-align: center;
+  min-width: 140px;
+  max-width: 200px;
+  box-shadow: 0 2px 6px rgba(10, 51, 35, 0.2);
+  z-index: 6;
+}
+.outfit-name {
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--green);
+  text-transform: lowercase;
+  letter-spacing: 0.4px;
+}
+.outfit-status {
+  font-size: 8.5px;
+  color: var(--rose-dark);
+  margin-top: 1px;
+  letter-spacing: 0.3px;
+}
+.status-equipped { color: var(--sage); font-weight: bold; }
+.status-unlocked { color: var(--teal); }
+.status-locked   { display: inline-flex; align-items: center; gap: 3px; color: var(--rose-dark); font-weight: bold; }
+
+.icon-lock {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+  vertical-align: text-bottom;
+}
+.icon-coin {
+  width: 12px;
+  height: 12px;
+  display: inline-block;
+  vertical-align: -2px;
+  margin-left: 3px;
+}
+
+/* side arrows */
+.closet-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 38px;
+  background: linear-gradient(180deg, var(--rose-light) 0%, var(--rose) 55%, #c08278 100%);
+  border: 2px solid var(--rose-dark);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-shadow: 0 2px 0 var(--rose-dark), 0 3px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+  z-index: 6;
+}
+.closet-arrow:hover  { background: linear-gradient(180deg, #f0c0b8 0%, var(--rose) 55%, #c08278 100%); }
+.closet-arrow:active {
+  transform: translateY(calc(-50% + 2px));
+  box-shadow: 0 0 0 var(--rose-dark), 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.closet-arrow:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.closet-arrow.left  { left: 6px; }
+.closet-arrow.right { right: 6px; }
+
+.chev {
+  display: block;
+  width: 0;
+  height: 0;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.25));
+}
+.closet-arrow.left .chev {
+  border-top:    6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-right:  8px solid white;
+}
+.closet-arrow.right .chev {
+  border-top:    6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left:   8px solid white;
+}
+
+/* compact pull box button at the bottom */
+.pull-btn-mini {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--rose);
+  color: white;
+  border: 2px solid var(--rose-dark);
+  padding: 5px 12px;
+  border-radius: 14px;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--rose-dark);
+  display: inline-flex;
+  align-items: center;
+  z-index: 6;
+  transition: transform 0.1s, background 0.15s;
+}
+.pull-btn-mini:hover  { background: #c08278; }
+.pull-btn-mini:active { transform: translateX(-50%) translateY(1px); box-shadow: 0 1px 0 var(--rose-dark); }
+.pull-btn-mini:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.pull-btn-mini.shake { animation: shake 0.4s; }
+
+/* "wear" button — appears on unlocked outfits in the carousel that aren't already equipped */
+.wear-btn {
+  position: absolute;
+  bottom: 36px;          /* sits just above the pull-btn */
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--green);
+  color: var(--cream);
+  border: 2px solid #052015;
+  padding: 5px 16px;
+  border-radius: 14px;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 0.6px;
+  text-transform: lowercase;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #052015;
+  transition: transform 0.1s, background 0.2s;
+  z-index: 5;
+}
+.wear-btn:hover  { background: #0d4530; }
+.wear-btn:active { transform: translateX(-50%) translateY(1px); box-shadow: 0 1px 0 #052015; }
+.wear-btn:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.wear-btn[hidden] { display: none; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-5px); }
+  40%      { transform: translateX(5px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+/* =========================================================
+   D-PAD (visible CSS buttons, ported from shell-lab.html)
+   ========================================================= */
+.dpad {
+  position: absolute;
+  top: 408px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: 24px 24px 24px;
+  grid-template-rows:    24px 24px 24px;
+  gap: 2px;
+  z-index: 11;
+}
+
+.dpad-plate {
+  position: absolute;
+  inset: -10px;
+  background: radial-gradient(circle at 30% 30%, var(--rose-dark), var(--rose-deeper) 75%);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.3),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.08),
+    0 3px 6px rgba(0, 0, 0, 0.4);
+  z-index: 0;
+}
+
+.dpad-btn {
+  position: relative;
+  background: linear-gradient(180deg, var(--rose-light) 0%, var(--rose) 55%, #c08278 100%);
+  border: 2px solid var(--rose-dark);
+  color: white;
+  cursor: pointer;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  padding: 0;
+  box-shadow:
+    0 2px 0 var(--rose-dark),
+    0 3px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+}
+
+.dpad-btn:hover {
+  background: linear-gradient(180deg, #f0c0b8 0%, var(--rose) 55%, #c08278 100%);
+}
+
+.dpad-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 var(--rose-dark),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.dpad-btn:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+
+.dpad-btn.up    { grid-area: 1 / 2; border-radius: 7px 7px 4px 4px; }
+.dpad-btn.left  { grid-area: 2 / 1; border-radius: 7px 4px 4px 7px; }
+.dpad-btn.right { grid-area: 2 / 3; border-radius: 4px 7px 7px 4px; }
+.dpad-btn.down  { grid-area: 3 / 2; border-radius: 4px 4px 7px 7px; }
+
+.arrow {
+  display: block;
+  width: 0;
+  height: 0;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.25));
+}
+.dpad-btn.up    .arrow {
+  border-left:  5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 7px solid white;
+}
+.dpad-btn.down  .arrow {
+  border-left:  5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top:    7px solid white;
+}
+.dpad-btn.left  .arrow {
+  border-top:    5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-right:  7px solid white;
+}
+.dpad-btn.right .arrow {
+  border-top:    5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left:   7px solid white;
+}
+
+.dpad-hub {
+  grid-area: 2 / 2;
+  align-self: center;
+  justify-self: center;
+  width: 11px;
+  height: 11px;
+  background: radial-gradient(circle at 35% 30%, var(--rose-dark), var(--rose-deeper) 80%);
+  border-radius: 50%;
+  z-index: 2;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+
+/* =========================================================
+   OVERLAYS (loader, blind box, intro)
+   ========================================================= */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10,51,35,0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 8;
+  flex-direction: column;
+  overflow: hidden;
+  animation: overlayFade 0.25s ease-out;
+}
+.overlay.active { display: flex; }
+@keyframes overlayFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* blind box */
+.blindbox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.confetti {
+  position: absolute;
+  top: -12px;
+  width: 6px;
+  height: 10px;
+  border-radius: 1px;
+  animation: confettiFall 2.4s cubic-bezier(0.4, 0.7, 0.6, 1) forwards;
+}
+@keyframes confettiFall {
+  0%   { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(260px) rotate(620deg); opacity: 0; }
+}
+
+.reveal {
+  text-align: center;
+  color: white;
+  animation: revealIn 0.45s ease-out;
+}
+.reveal-label {
+  font-size: 11px;
+  color: var(--cream);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.reveal-name {
+  font-size: 22px;
+  font-weight: bold;
+  color: white;
+  margin-top: 6px;
+  text-transform: capitalize;
+  text-shadow: 0 0 10px var(--rose), 0 0 20px var(--rose);
+  animation: revealPulse 1s ease-in-out infinite alternate;
+}
+@keyframes revealIn {
+  from { opacity: 0; transform: scale(0.4); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes revealPulse {
+  to { transform: scale(1.06); }
+}
+
+/* =========================================================
+   FIRST-LAUNCH INTRO (option B: minimal pastel screen)
+   ========================================================= */
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: var(--green);
+  padding: 14px;
+  text-align: center;
+}
+.intro-bg {
+  background: linear-gradient(180deg, var(--cream) 0%, #f5e6d3 60%, #efd9c2 100%);
+}
+.intro-title {
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+  color: var(--rose);
+}
+.letter-card {
+  background: white;
+  border: 2px solid var(--rose);
+  border-radius: 12px;
+  padding: 12px;
+  width: 92%;
+  font-size: 10.5px;
+  line-height: 1.55;
+  transform: translateY(140%);
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.6, 1);
+  box-shadow: 0 6px 14px rgba(211,150,140,0.35);
+}
+.letter-card.slide-in { transform: translateY(0); }
+.letter-text {
+  font-style: italic;
+  margin-bottom: 12px;
+  color: var(--green);
+}
+.intro-btn {
+  background: var(--rose);
+  color: white;
+  border: none;
+  padding: 6px 16px;
+  border-radius: 14px;
+  font-size: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 0 #a06c63;
+}
+.intro-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #a06c63; }
+
+.bag-instruction {
+  font-size: 10px;
+  margin-bottom: 12px;
+  color: var(--green);
+  animation: pulseText 1.5s ease-in-out infinite alternate;
+  font-weight: bold;
+}
+@keyframes pulseText { to { opacity: 0.6; } }
+
+.bag-wrap {
+  position: relative;
+  user-select: none;
+  touch-action: none;
+}
+.bag {
+  font-size: 60px;
+  user-select: none;
+  cursor: grab;
+  display: inline-block;
+  transition: transform 0.08s ease-out;
+  filter: drop-shadow(0 4px 6px rgba(10,51,35,0.4));
+}
+.bag:active { cursor: grabbing; }
+.bag.tear { animation: bagTear 0.55s ease-out forwards; }
+@keyframes bagTear {
+  0%   { transform: scale(1.3); }
+  40%  { transform: scale(1.6) rotate(-14deg); opacity: 1; }
+  100% { transform: scale(2.4) rotate(20deg); opacity: 0; }
+}
+
+/* blind-box mystery bag (bigger than intro bag, contrasted on dark overlay) */
+.bag.blindbag {
+  font-size: 88px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+  animation: blindbagWobble 1.6s ease-in-out infinite;
+}
+.bag.blindbag.tear { animation: bagTear 0.55s ease-out forwards; }
+@keyframes blindbagWobble {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50%      { transform: rotate( 2deg) translateY(-4px); }
+}
+.blindbag-hint {
+  color: var(--cream);
+  font-size: 11px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  margin-bottom: 14px;
+}
+
+.pop-character {
+  height: 90%;
+  animation: popIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  image-rendering: crisp-edges;
+}
+@keyframes popIn {
+  0%   { transform: scale(0); opacity: 0; }
+  60%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* =========================================================
+   TOASTS
+   ========================================================= */
+.toast-area {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  pointer-events: none;
+  width: calc(100% - 16px);
+}
+.toast {
+  background: rgba(10,51,35,0.94);
+  color: var(--cream);
+  padding: 5px 11px;
+  border-radius: 14px;
+  font-size: 9.5px;
+  text-align: center;
+  white-space: normal;
+  max-width: 220px;
+  animation: toastIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  border: 1px solid rgba(247,244,213,0.2);
+}
+.toast.fade-out { animation: toastOut 0.5s ease-in forwards; }
+@keyframes toastIn {
+  from { transform: translateY(-12px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+@keyframes toastOut {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+
+/* =========================================================
+   CAMPUS GAMES (lane catcher + flappy)
+   All styles prefixed .cg- to keep them isolated.
+   Lives inside .screen, covers it fully when active.
+   ========================================================= */
+.cg-root {
+  position: absolute;
+  inset: 0;
+  display: none;
+  z-index: 10;
+  background: var(--green);
+  overflow: hidden;
+}
+.cg-root.active { display: block; }
+
+.cg-screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+.cg-screen.active { display: block; }
+
+.cg-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(247,244,213,0.92);
+  border: 1.5px solid var(--rose-dark);
+  color: var(--rose-dark);
+  font-size: 13px;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-family: inherit;
+  box-shadow: 0 2px 0 var(--rose-dark);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.cg-close:hover  { background: var(--cream); }
+.cg-close:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--rose-dark); }
+
+/* ---------- SELECTION ---------- */
+#cgSelection {
+  background: linear-gradient(180deg, #f7d4cb 0%, #e9b5aa 60%, #c89486 100%);
+  padding: 16px 14px;
+}
+.cg-sel-title {
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--rose-deeper);
+  margin-bottom: 4px;
+}
+.cg-sel-sub {
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  color: var(--rose-deeper);
+  opacity: 0.75;
+  margin-bottom: 14px;
+}
+.cg-sel-cards { display: flex; flex-direction: column; gap: 12px; }
+.cg-sel-card {
+  background: var(--cream);
+  border: 2px solid var(--rose-dark);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--rose-deeper);
+  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
+  text-align: left;
+  font-family: inherit;
+  width: 100%;
+}
+.cg-sel-card:hover  { transform: translateY(-2px); box-shadow: 0 4px 0 var(--rose-deeper); }
+.cg-sel-card:active { transform: translateY(1px);  box-shadow: 0 1px 0 var(--rose-deeper); }
+.cg-sel-card-icon {
+  width: 56px; height: 56px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fffbe2 0%, #f0ebbf 100%);
+  border: 1.5px solid var(--rose);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.cg-sel-card-icon svg { width: 100%; height: 100%; }
+.cg-sel-card-text { flex: 1; min-width: 0; }
+.cg-sel-card-title {
+  font-size: 13px; font-weight: bold;
+  color: var(--green);
+  letter-spacing: 0.4px;
+  margin-bottom: 2px;
+}
+.cg-sel-card-desc {
+  font-size: 9px;
+  color: var(--rose-deeper);
+  line-height: 1.4;
+  letter-spacing: 0.2px;
+}
+
+/* ---------- HUD CHIPS ---------- */
+.cg-hud {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 12;
+  font-size: 11px;
+  font-weight: bold;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+}
+.cg-chip {
+  background: rgba(247,244,213, 0.92);
+  color: var(--green);
+  padding: 4px 9px;
+  border-radius: 14px;
+  text-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+.cg-chip.dark {
+  background: rgba(10,51,35, 0.7);
+  color: var(--cream);
+  font-family: 'Consolas', monospace;
+}
+.cg-chip svg { width: 11px; height: 11px; display: inline-block; }
+
+/* ---------- GAME A: lane catcher ---------- */
+#cgGameA .cg-track {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #3a4a55 0%, #1f2932 60%, #141a20 100%);
+  overflow: hidden;
+}
+.cg-lane-lines {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(180deg, rgba(255,255,255,0.55) 0, rgba(255,255,255,0.55) 14px, transparent 14px, transparent 30px),
+    repeating-linear-gradient(180deg, rgba(255,255,255,0.55) 0, rgba(255,255,255,0.55) 14px, transparent 14px, transparent 30px);
+  background-size: 4px 100%, 4px 100%;
+  background-repeat: no-repeat, no-repeat;
+  background-position: 33.33% 0, 66.66% 0;
+}
+#cgGameA .cg-track::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.35) 100%);
+  pointer-events: none;
+}
+
+.cg-playerA {
+  position: absolute;
+  bottom: 14px;
+  width: 52px; height: 78px;
+  background-image: url('assets/outfits/enaya.png');
+  background-size: contain;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  transition: left 0.13s cubic-bezier(0.4, 1.4, 0.6, 1), filter 0.15s;
+  filter: drop-shadow(0 6px 4px rgba(0,0,0,0.5));
+  z-index: 3;
+  will-change: left;
+  pointer-events: none;
+}
+.cg-playerA.hurt {
+  filter: drop-shadow(0 6px 4px rgba(0,0,0,0.5)) hue-rotate(-30deg) brightness(0.7);
+}
+.cg-playerA.flash      { animation: cgScoreFlash 0.32s ease-out; }
+.cg-playerA.bad-flash  { animation: cgBadFlash   0.32s ease-out; }
+@keyframes cgScoreFlash {
+  0%   { filter: drop-shadow(0 6px 4px rgba(0,0,0,0.5)) brightness(1); }
+  40%  { filter: drop-shadow(0 6px 4px rgba(0,0,0,0.5)) brightness(1.6) saturate(1.4); }
+  100% { filter: drop-shadow(0 6px 4px rgba(0,0,0,0.5)) brightness(1); }
+}
+@keyframes cgBadFlash {
+  0%, 100% { filter: drop-shadow(0 6px 4px rgba(0,0,0,0.5)) brightness(1); }
+  50%      { filter: drop-shadow(0 6px 4px rgba(0,0,0,0.5)) hue-rotate(-30deg) brightness(0.7); }
+}
+
+.cg-items { position: absolute; inset: 0; pointer-events: none; }
+.cg-itemA {
+  position: absolute;
+  will-change: transform, top;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cg-itemA svg {
+  width: 100%; height: 100%;
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
+}
+
+.cg-popup {
+  position: absolute;
+  font-size: 13px;
+  font-weight: bold;
+  pointer-events: none;
+  z-index: 6;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.55);
+  animation: cgPopupRise 0.7s ease-out forwards;
+}
+.cg-popup.good { color: #ffe579; }
+.cg-popup.bad  { color: #ff7d7d; }
+.cg-popup.huge { color: #b6f5b6; font-size: 15px; }
+@keyframes cgPopupRise {
+  0%   { transform: translate(-50%, 0)    scale(0.8); opacity: 0; }
+  20%  { transform: translate(-50%, -8px) scale(1.1); opacity: 1; }
+  100% { transform: translate(-50%, -34px) scale(1);  opacity: 0; }
+}
+
+/* ---------- GAME B: flappy ---------- */
+#cgGameB .cg-sky {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #fde6dd 0%, #f9c8be 50%, #f0a99c 100%);
+  overflow: hidden;
+}
+.cg-cloud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.cg-cloud {
+  position: absolute;
+  width: 50px; height: 16px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+  filter: blur(0.5px);
+  will-change: left;
+}
+.cg-cloud::before, .cg-cloud::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+}
+.cg-cloud::before { width: 22px; height: 22px; left: 8px;  top: -10px; }
+.cg-cloud::after  { width: 18px; height: 18px; right: 8px; top: -8px; }
+
+#cgGameB .cg-floor {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 14px;
+  background: linear-gradient(180deg, var(--sage) 0%, #6b7c46 100%);
+  border-top: 2px solid #4f5d33;
+  z-index: 4;
+}
+
+.cg-playerB {
+  position: absolute;
+  width: 44px; height: 64px;
+  background-image: url('assets/outfits/enaya.png');
+  background-size: contain;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
+  z-index: 5;
+  will-change: top, transform;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+.cg-playerB.hurt {
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35)) hue-rotate(-30deg) brightness(0.7);
+}
+
+.cg-pipes      { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.cg-pipe-coins { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.cg-pipe {
+  position: absolute;
+  width: 42px;
+  background: linear-gradient(90deg, var(--rose-dark) 0%, var(--rose) 50%, var(--rose-deeper) 100%);
+  border: 2px solid var(--rose-deeper);
+  will-change: left;
+}
+.cg-pipe::before {
+  content: '';
+  position: absolute;
+  left: -4px; right: -4px;
+  height: 14px;
+  background: linear-gradient(90deg, var(--rose-deeper) 0%, var(--rose) 50%, var(--rose-deeper) 100%);
+  border: 2px solid var(--rose-deeper);
+  border-radius: 3px;
+}
+.cg-pipe.top::before    { bottom: -2px; }
+.cg-pipe.bottom::before { top: -2px; }
+
+.cg-flapCoin {
+  position: absolute;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffe579, #f5d04a 55%, #c89e2a 100%);
+  box-shadow: 0 0 8px rgba(245, 208, 74, 0.7), inset 0 0 0 1.5px #c89e2a;
+  will-change: left;
+  animation: cgCoinSpin 0.8s linear infinite;
+}
+@keyframes cgCoinSpin {
+  0%, 100% { transform: scaleX(1); }
+  50%      { transform: scaleX(0.4); }
+}
+
+/* ---------- START PROMPTS ---------- */
+.cg-start {
+  position: absolute; inset: 0;
+  background: rgba(10, 51, 35, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 18;
+  gap: 8px;
+  color: var(--cream);
+  backdrop-filter: blur(2px);
+  cursor: pointer;
+  text-align: center;
+  padding: 12px;
+}
+.cg-start.hidden { display: none; }
+.cg-sp-title {
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--rose-light);
+}
+.cg-sp-hint {
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  opacity: 0.9;
+  line-height: 1.55;
+}
+.cg-sp-key {
+  display: inline-block;
+  background: rgba(247,244,213, 0.15);
+  border: 1px solid rgba(247,244,213, 0.3);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: 'Consolas', monospace;
+  margin: 0 2px;
+}
+.cg-sp-go {
+  font-weight: bold;
+  color: var(--rose-light);
+  margin-top: 4px;
+}
+
+/* ---------- END SCREEN ---------- */
+#cgEnd {
+  background: linear-gradient(180deg, rgba(10,51,35,0.94) 0%, rgba(10,51,35,0.97) 100%);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 20;
+  backdrop-filter: blur(2px);
+  text-align: center;
+  padding: 16px;
+}
+#cgEnd.active { display: flex; }
+.cg-go-title {
+  font-size: 17px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  color: var(--rose-light);
+  text-transform: uppercase;
+}
+.cg-go-score-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: rgba(247,244,213, 0.1);
+  padding: 8px 22px;
+  border-radius: 14px;
+  border: 1px solid rgba(247,244,213, 0.18);
+}
+.cg-go-score-label {
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.cg-go-score-num {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffe579;
+  font-family: 'Consolas', monospace;
+}
+.cg-go-coins {
+  font-size: 11px;
+  color: var(--cream);
+  margin-top: 2px;
+}
+.cg-go-coins-num { color: #ffe579; font-weight: bold; }
+
+.cg-btn-row { display: flex; gap: 8px; margin-top: 4px; }
+.cg-btn {
+  border: 2px solid var(--rose-dark);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 10.5px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: transform 0.08s, box-shadow 0.08s;
+  font-family: inherit;
+}
+.cg-btn-primary {
+  background: linear-gradient(180deg, var(--rose-light) 0%, var(--rose) 55%, #c08278 100%);
+  box-shadow: 0 2px 0 var(--rose-dark);
+}
+.cg-btn-primary:hover  { background: linear-gradient(180deg, #f0c0b8 0%, var(--rose) 55%, #c08278 100%); }
+.cg-btn-primary:active { transform: translateY(2px); box-shadow: 0 0 0 var(--rose-dark); }
+.cg-btn-ghost {
+  background: rgba(247,244,213, 0.12);
+  border-color: rgba(247,244,213, 0.32);
+  color: var(--cream);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.3);
+}
+.cg-btn-ghost:hover  { background: rgba(247,244,213, 0.18); }
+.cg-btn-ghost:active { transform: translateY(2px); box-shadow: 0 0 0 rgba(0,0,0,0.3); }
+
+/* ---------- TAP ZONES ---------- */
+.cg-tap-zones { position: absolute; inset: 0; display: grid; z-index: 6; }
+.cg-tap-zones.lanes { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+.cg-tap-zones.flap  { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+.cg-tap { cursor: pointer; background: transparent; }
+.cg-tap:active { background: rgba(247,244,213, 0.06); }
+
+/* dim the d-pad while a game is open */
+.dpad.cg-locked .dpad-btn { opacity: 0.55; }
+
+/* =========================================================
+   ELECTRON DESKTOP-PET MODE
+   These rules only apply when running inside Electron (preload.js
+   adds .is-electron to <html> before paint). In a plain browser
+   the page renders identically to before.
+   ========================================================= */
+
+/* drop the dark surround so only the egg shape shows on the desktop */
+html.is-electron,
+html.is-electron body { background: transparent; }
+
+/* drag-to-move: the whole egg area drags the window, but the screen and
+   d-pad stay clickable. Children inherit drag state, so no-drag on
+   .screen covers all UI inside it (menus, buttons, overlays, games). */
+html.is-electron .wrap   { -webkit-app-region: drag; }
+html.is-electron .screen { -webkit-app-region: no-drag; }
+html.is-electron .dpad   { -webkit-app-region: no-drag; }
+
+/* user shake-the-window reaction. petShake keeps translateX(-50%) in every
+   keyframe so the wrap stays horizontally centered while it sways. Only fires
+   when the renderer is in a stable scene (walk/outfit transitions take over
+   the wrap's transform during their own animations, which is fine — shake
+   simply gets skipped during a transition). */
+@keyframes petShake {
+  0%, 100% { transform: translateX(-50%)             rotate(0); }
+  10%      { transform: translateX(calc(-50% - 8px)) rotate(-6deg); }
+  20%      { transform: translateX(calc(-50% + 8px)) rotate( 6deg); }
+  30%      { transform: translateX(calc(-50% - 7px)) rotate(-5deg); }
+  40%      { transform: translateX(calc(-50% + 7px)) rotate( 5deg); }
+  55%      { transform: translateX(calc(-50% - 5px)) rotate(-3deg); }
+  70%      { transform: translateX(calc(-50% + 5px)) rotate( 3deg); }
+  85%      { transform: translateX(calc(-50% - 2px)) rotate(-1deg); }
+}
+.character-wrap.pet-shake { animation: petShake 0.65s ease-in-out; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- SVG shell (egg + bezel) — sits BEHIND the screen so the bezel fill is covered by scene/character -->
+  <svg class="shell" viewBox="0 0 420 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <radialGradient id="rosegrad" cx="42%" cy="32%" r="72%">
+        <stop offset="0%"  stop-color="#F2CFC8"/>
+        <stop offset="35%" stop-color="#E5B5AD"/>
+        <stop offset="75%" stop-color="#D3968C"/>
+        <stop offset="100%" stop-color="#A06C63"/>
+      </radialGradient>
+      <!-- Egg gradient: sage green at the top fading into rose pink at the bottom -->
+      <linearGradient id="eggGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%"   stop-color="#A4B98A"/>
+        <stop offset="35%"  stop-color="#D7C5B5"/>
+        <stop offset="65%"  stop-color="#E5B5AD"/>
+        <stop offset="100%" stop-color="#A06C63"/>
+      </linearGradient>
+      <linearGradient id="framegrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%"  stop-color="#A06C63"/>
+        <stop offset="100%" stop-color="#7d534b"/>
+      </linearGradient>
+      <linearGradient id="frameInner" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%"  stop-color="#c08278"/>
+        <stop offset="100%" stop-color="#a06c63"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Egg body (asymmetric, wider toward bottom) -->
+    <path d="M 210 18
+             C 320 18, 395 145, 395 295
+             C 395 445, 315 505, 210 505
+             C 105 505, 25 445, 25 295
+             C 25 145, 100 18, 210 18 Z"
+          fill="url(#eggGrad)"
+          stroke="#A06C63"
+          stroke-width="2.5"/>
+
+    <!-- Subtle inner highlight rim near the top of the egg -->
+    <path d="M 90 80 Q 210 30 330 80"
+          stroke="rgba(255,255,255,0.4)"
+          stroke-width="3"
+          fill="none"
+          stroke-linecap="round"/>
+
+    <!-- Inner screen bezel — matches live screen size (245x290 at top:90) -->
+    <rect x="87" y="90" width="246" height="290" rx="20" ry="20"
+          fill="url(#frameInner)"
+          stroke="url(#framegrad)"
+          stroke-width="6"/>
+    <rect x="89" y="92" width="242" height="286" rx="18" ry="18"
+          fill="none"
+          stroke="rgba(255,255,255,0.35)"
+          stroke-width="1"/>
+
+    <!-- Decorative side hearts (cute accent) — cream fill on rose-dark stroke -->
+    <g class="shell-heart shell-heart-left" transform="translate(40, 280)">
+      <path d="M 0 6 C 0 0.5, 5 -3, 12 3 C 19 -3, 24 0.5, 24 6 C 24 13, 12 22, 12 22 C 12 22, 0 13, 0 6 Z"
+            fill="#F7F4D5"
+            stroke="#A06C63"
+            stroke-width="1.8"
+            stroke-linejoin="round"/>
+      <circle cx="7.5" cy="5" r="1.6" fill="rgba(255,255,255,0.8)"/>
+    </g>
+    <g class="shell-heart shell-heart-right" transform="translate(356, 280)">
+      <path d="M 0 6 C 0 0.5, 5 -3, 12 3 C 19 -3, 24 0.5, 24 6 C 24 13, 12 22, 12 22 C 12 22, 0 13, 0 6 Z"
+            fill="#F7F4D5"
+            stroke="#A06C63"
+            stroke-width="1.8"
+            stroke-linejoin="round"/>
+      <circle cx="7.5" cy="5" r="1.6" fill="rgba(255,255,255,0.8)"/>
+    </g>
+  </svg>
+
+  <!-- screen interior: scene + character + hud + per-screen ui + overlay + toasts -->
+  <div class="screen" id="screen">
+    <div class="scene" id="scene"></div>
+
+    <div class="character-wrap" id="charWrap">
+      <div class="character-scalewrap" id="charScaleWrap">
+        <img class="character" id="character" src="assets/outfits/enaya.png" alt="Enaya">
+      </div>
+      <span class="cup" id="cup">🍵</span>
+    </div>
+
+    <div class="hud">
+      <div class="stats">
+        <div class="stat-row" id="hungerStat"></div>
+        <div class="stat-row" id="happinessStat"></div>
+      </div>
+      <div class="coins" id="coinsStat">🪙 0</div>
+    </div>
+
+    <div class="screen-ui" id="screenUI"></div>
+
+    <div class="toast-area" id="toastArea"></div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <!-- campus games overlay (selection / lane catcher / flappy / end) -->
+    <div class="cg-root" id="cgRoot">
+
+      <div class="cg-screen active" id="cgSelection">
+        <button class="cg-close" id="cgSelClose" type="button" aria-label="leave">&times;</button>
+        <div class="cg-sel-title">play a game</div>
+        <div class="cg-sel-sub">pick your campus chaos</div>
+        <div class="cg-sel-cards">
+          <button class="cg-sel-card" type="button" data-game="A">
+            <div class="cg-sel-card-icon">
+              <svg viewBox="0 0 56 56" aria-hidden="true">
+                <rect x="2" y="2" width="52" height="52" rx="8" fill="#2a3640"/>
+                <line x1="20.5" y1="6" x2="20.5" y2="50" stroke="#ffffff80" stroke-width="1.2" stroke-dasharray="3 4"/>
+                <line x1="35.5" y1="6" x2="35.5" y2="50" stroke="#ffffff80" stroke-width="1.2" stroke-dasharray="3 4"/>
+                <rect x="22.5" y="20" width="11" height="13" rx="2" fill="#7fa05e" stroke="#3f5230" stroke-width="1"/>
+                <ellipse cx="28" cy="20" rx="5.5" ry="1.6" fill="#c8e0a4"/>
+                <circle cx="11" cy="44" r="5" fill="#D3968C" stroke="#8a5d54" stroke-width="1"/>
+              </svg>
+            </div>
+            <div class="cg-sel-card-text">
+              <div class="cg-sel-card-title">lane catcher</div>
+              <div class="cg-sel-card-desc">catch matcha &amp; treats. dodge the test paper bomb.</div>
+            </div>
+          </button>
+          <button class="cg-sel-card" type="button" data-game="B">
+            <div class="cg-sel-card-icon">
+              <svg viewBox="0 0 56 56" aria-hidden="true">
+                <rect x="2" y="2" width="52" height="52" rx="8" fill="#fde6dd"/>
+                <rect x="36" y="2"  width="14" height="20" fill="#A06C63" stroke="#8a5d54" stroke-width="1"/>
+                <rect x="34" y="20" width="18" height="5"  fill="#A06C63" stroke="#8a5d54" stroke-width="1"/>
+                <rect x="36" y="36" width="14" height="18" fill="#A06C63" stroke="#8a5d54" stroke-width="1"/>
+                <rect x="34" y="33" width="18" height="5"  fill="#A06C63" stroke="#8a5d54" stroke-width="1"/>
+                <circle cx="14" cy="28" r="6" fill="#D3968C" stroke="#8a5d54" stroke-width="1"/>
+                <path d="M14 18 L11 22 L17 22 Z" fill="#7fa05e"/>
+              </svg>
+            </div>
+            <div class="cg-sel-card-text">
+              <div class="cg-sel-card-title">flappy bird</div>
+              <div class="cg-sel-card-desc">flap up. nudge down. dodge the rose pipes.</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="cg-screen" id="cgGameA">
+        <div class="cg-track">
+          <div class="cg-lane-lines" id="cgLaneLinesA"></div>
+          <div class="cg-hud">
+            <div class="cg-chip">
+              <svg viewBox="0 0 16 16"><path d="M8 14 L4 10 L7 8 L8 4 L9 8 L12 10 Z" fill="#0A3323"/></svg>
+              score <span id="cgScoreA">0</span>
+            </div>
+            <div class="cg-chip dark">m: <span id="cgDistA">0</span></div>
+          </div>
+          <button class="cg-close" id="cgGameAClose" type="button" aria-label="leave">&times;</button>
+          <div class="cg-items" id="cgItemsA"></div>
+          <div class="cg-playerA" id="cgPlayerA"></div>
+          <div class="cg-tap-zones lanes" id="cgTapA">
+            <div class="cg-tap" data-act="left"></div>
+            <div class="cg-tap" data-act="right"></div>
+          </div>
+        </div>
+        <div class="cg-start" id="cgStartA">
+          <div class="cg-sp-title">lane catcher</div>
+          <div class="cg-sp-hint">
+            <span class="cg-sp-key">&larr;</span> <span class="cg-sp-key">&rarr;</span> switch lanes<br>
+            matcha &amp; treats &middot; +1<br>
+            coins &amp; stars &middot; +5<br>
+            homework &amp; laptops &middot; -1<br>
+            <b style="color:#ff7d7d">test paper = game over</b>
+          </div>
+          <div class="cg-sp-go">tap to start</div>
+        </div>
+      </div>
+
+      <div class="cg-screen" id="cgGameB">
+        <div class="cg-sky">
+          <div class="cg-cloud-layer" id="cgClouds"></div>
+          <div class="cg-hud">
+            <div class="cg-chip">
+              <svg viewBox="0 0 16 16"><path d="M8 14 L4 10 L7 8 L8 4 L9 8 L12 10 Z" fill="#0A3323"/></svg>
+              score <span id="cgScoreB">0</span>
+            </div>
+            <div class="cg-chip dark">best: <span id="cgBestB">0</span></div>
+          </div>
+          <button class="cg-close" id="cgGameBClose" type="button" aria-label="leave">&times;</button>
+          <div class="cg-pipes" id="cgPipesB"></div>
+          <div class="cg-pipe-coins" id="cgPipeCoinsB"></div>
+          <div class="cg-playerB" id="cgPlayerB"></div>
+          <div class="cg-floor"></div>
+          <div class="cg-tap-zones flap" id="cgTapB">
+            <div class="cg-tap" data-act="flap"></div>
+            <div class="cg-tap" data-act="dive"></div>
+          </div>
+        </div>
+        <div class="cg-start" id="cgStartB">
+          <div class="cg-sp-title">flappy bird</div>
+          <div class="cg-sp-hint">
+            <span class="cg-sp-key">&uarr;</span> <span class="cg-sp-key">space</span> flap up<br>
+            <span class="cg-sp-key">&darr;</span> nudge down<br>
+            pass pipes &middot; +1 &middot; coin &middot; +5
+          </div>
+          <div class="cg-sp-go">tap to start</div>
+        </div>
+      </div>
+
+      <div class="cg-screen" id="cgEnd">
+        <div class="cg-go-title">game over</div>
+        <div class="cg-go-score-wrap">
+          <div class="cg-go-score-label">score</div>
+          <div class="cg-go-score-num" id="cgFinalScore">0</div>
+        </div>
+        <div class="cg-go-coins">
+          earned <span class="cg-go-coins-num" id="cgFinalCoins">0</span> coins
+        </div>
+        <div class="cg-btn-row">
+          <button class="cg-btn cg-btn-primary" id="cgPlayAgain" type="button">play again</button>
+          <button class="cg-btn cg-btn-ghost"   id="cgLeave"     type="button">leave</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- d-pad: real visible buttons that drive switchScene() -->
+  <div class="dpad" role="navigation" aria-label="d-pad">
+    <span class="dpad-plate" aria-hidden="true"></span>
+    <button class="dpad-btn up"    type="button" data-scene="home"   aria-label="home">
+      <span class="arrow"></span>
+    </button>
+    <button class="dpad-btn right" type="button" data-scene="cafe"   aria-label="cafe">
+      <span class="arrow"></span>
+    </button>
+    <button class="dpad-btn down"  type="button" data-scene="campus" aria-label="campus">
+      <span class="arrow"></span>
+    </button>
+    <button class="dpad-btn left"  type="button" data-scene="closet" aria-label="closet">
+      <span class="arrow"></span>
+    </button>
+    <span class="dpad-hub" aria-hidden="true"></span>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   CONSTANTS + DATA
+   ========================================================= */
+const SAVE_KEY = 'campusPal.v2';
+const HUNGER_DECAY_MS    = 2 * 60 * 60 * 1000; // 2 hours
+const HAPPINESS_DECAY_MS = 3 * 60 * 60 * 1000; // 3 hours
+const STAT_MAX           = 5;
+const PULL_COST          = 200;
+
+const SCENES = {
+  home:   'assets/scenes/bed.png',
+  cafe:   'assets/scenes/cafe.png',
+  campus: 'assets/scenes/campus.png',
+  closet: 'assets/scenes/closet.png'
+};
+
+/* per-scene character horizontal anchor inside the screen */
+const SCENE_CHAR_LEFT = {
+  home:   '50%',
+  cafe:   '38%',
+  campus: '50%',
+  closet: '50%'
+};
+
+/* Cafe menu — id is stable, cost is in coins, happiness/hunger are stat boosts.
+   `face` (optional) is a key into OUTFIT_FACES that plays as a brief reaction. */
+const CAFE_MENU = [
+  { id: 'matcha',     name: 'matcha latte',      cost: 15, happiness: 1, hunger: 0, emoji: '🍵', face: 'happy' },
+  { id: 'strawberry', name: 'strawberry matcha', cost: 25, happiness: 1, hunger: 0, emoji: '🍓', face: 'happy' },
+  { id: 'mango',      name: 'mango breeze',      cost: 20, happiness: 1, hunger: 0, emoji: '🥭', face: 'happy' },
+  { id: 'icecream',   name: 'coffee ice cream',  cost: 30, happiness: 1, hunger: 1, emoji: '🍨', face: 'surprised' }
+];
+
+/* Real outfit PNGs (each is a full-character image swapped via .character.src) */
+const OUTFITS = [
+  { name: 'alif fit',            src: 'assets/outfits/grey_sweater.png'    },
+  { name: 'ice skating fit',     src: 'assets/outfits/purple_cardigan.png' },
+  { name: 'girl who code fit',   src: 'assets/outfits/quarter_zip.png'     },
+  { name: 'white sweater',       src: 'assets/outfits/white_sweater.png'   },
+  { name: 'brown cardigan',      src: 'assets/outfits/brown_cardigan.png'  }
+];
+
+/* Face variants per outfit. Keyed by outfit src so order in OUTFITS doesn't matter.
+     idle      -> shown by default when this outfit is equipped
+     surprised -> brief reaction face on tap (character click)
+     happy     -> brief reaction face on buying matcha at the cafe
+   Anything missing falls back to the outfit body PNG. */
+const OUTFIT_FACES = {
+  'assets/outfits/grey_sweater.png': {
+    idle:      'assets/faces/grey_idle.png',
+    surprised: 'assets/faces/grey_surprised.png',
+    happy:     'assets/faces/grey_happy.png'
+  },
+  'assets/outfits/purple_cardigan.png': {
+    idle:      'assets/faces/purple_idle.png',
+    surprised: 'assets/faces/purple_surprised.png',
+    happy:     'assets/faces/purple_happy.png'
+  },
+  'assets/outfits/quarter_zip.png': {
+    idle:      'assets/faces/blue_idle.png',
+    surprised: 'assets/faces/blue_surprised.png',
+    happy:     'assets/faces/blue_happy.png'
+  },
+  'assets/outfits/white_sweater.png': {
+    idle:      'assets/faces/white_idle.png',
+    surprised: 'assets/faces/white_surprised.png',
+    happy:     'assets/faces/white_happy.png'
+  },
+  'assets/outfits/brown_cardigan.png': {
+    idle:      'assets/faces/brown_idle.png',
+    surprised: 'assets/faces/brown_surprised.png',
+    happy:     'assets/faces/brown_happy.png'
+  }
+};
+
+const FACE_ANIM_MS = 900; /* how long the surprised face stays before reverting */
+
+/* Default (idle) image for an outfit index: happy face if mapped, otherwise the body PNG. */
+function idleSrcFor(outfitIndex) {
+  const outfit = OUTFITS[outfitIndex];
+  if (!outfit) return '';
+  const faces = OUTFIT_FACES[outfit.src] || {};
+  return faces.idle || outfit.src;
+}
+
+/* What the character should display in a given scene.
+   Closet shows the plain outfit body so the user can browse like a clothing rack.
+   Every other scene shows the idle face (her "always happy" look). */
+function displayedSrcFor(scene, outfitIndex) {
+  if (scene === 'closet') {
+    const outfit = OUTFITS[outfitIndex];
+    return outfit ? outfit.src : '';
+  }
+  return idleSrcFor(outfitIndex);
+}
+
+/* Single source of truth for swapping the character img. Tags it as a face PNG
+   when applicable so CSS can shrink it (face canvases are wider than body canvases). */
+function setCharacterImage(src) {
+  const character = document.getElementById('character');
+  const scaleWrap = document.getElementById('charScaleWrap');
+  if (!character) return;
+  character.src = src;
+  const isFace = src.indexOf('assets/faces/') !== -1;
+  if (scaleWrap) scaleWrap.classList.toggle('is-face', isFace);
+}
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let gameState = {};
+let isTransitioning = false;
+
+/* DEV: only the blue fit (quarter_zip, index 2) is unlocked at start.
+   When you're done testing, drop the override in loadState and pick whatever
+   starting set you want here (e.g. [0] for just the first outfit). */
+const STARTING_UNLOCKED = [2];
+const STARTING_EQUIPPED = 2;
+
+function defaultState() {
+  const now = Date.now();
+  return {
+    hunger: STAT_MAX,
+    happiness: STAT_MAX,
+    coins: 1000, /* TODO: drop to 0 once you're done testing the blind box */
+    lastHungerTick: now,
+    lastHappinessTick: now,
+    outfits: { equipped: STARTING_EQUIPPED, unlocked: STARTING_UNLOCKED.slice() },
+    introSeen: false,
+    scene: 'home'
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const merged = Object.assign(defaultState(), parsed, {
+      outfits: Object.assign(
+        { equipped: STARTING_EQUIPPED, unlocked: STARTING_UNLOCKED.slice() },
+        parsed.outfits || {}
+      )
+    });
+    /* DEV: force unlocked set on existing saves so locking takes effect immediately */
+    merged.outfits.unlocked = STARTING_UNLOCKED.slice();
+    /* if the previously-equipped outfit just got locked, fall back to a valid one */
+    if (!merged.outfits.unlocked.includes(merged.outfits.equipped)) {
+      merged.outfits.equipped = STARTING_EQUIPPED;
+    }
+    return merged;
+  } catch (e) {
+    console.warn('save load failed, using defaults', e);
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(gameState)); }
+  catch (e) { console.warn('save failed', e); }
+}
+
+function tickStats() {
+  const now = Date.now();
+
+  const hungerSteps = Math.floor((now - gameState.lastHungerTick) / HUNGER_DECAY_MS);
+  if (hungerSteps > 0) {
+    gameState.hunger = Math.max(0, gameState.hunger - hungerSteps);
+    gameState.lastHungerTick += hungerSteps * HUNGER_DECAY_MS;
+  }
+
+  const happySteps = Math.floor((now - gameState.lastHappinessTick) / HAPPINESS_DECAY_MS);
+  if (happySteps > 0) {
+    gameState.happiness = Math.max(0, gameState.happiness - happySteps);
+    gameState.lastHappinessTick += happySteps * HAPPINESS_DECAY_MS;
+  }
+
+  saveState();
+}
+
+/* =========================================================
+   RENDERING: HUD + character mood + outfit
+   ========================================================= */
+function renderHud() {
+  const hungerEl = document.getElementById('hungerStat');
+  const happyEl  = document.getElementById('happinessStat');
+  const coinsEl  = document.getElementById('coinsStat');
+
+  let h = '';
+  for (let i = 0; i < STAT_MAX; i++) {
+    h += i < gameState.hunger
+      ? '<span class="heart full">♥</span>'
+      : '<span class="heart empty">♡</span>';
+  }
+  hungerEl.innerHTML = h;
+
+  let s = '';
+  for (let i = 0; i < STAT_MAX; i++) {
+    s += i < gameState.happiness
+      ? '<span class="star full">★</span>'
+      : '<span class="star empty">☆</span>';
+  }
+  happyEl.innerHTML = s;
+
+  coinsEl.textContent = '🪙 ' + gameState.coins;
+
+  const charWrap = document.getElementById('charWrap');
+  charWrap.classList.toggle('sad',    gameState.hunger === 0);
+  charWrap.classList.toggle('sleepy', gameState.happiness === 0);
+}
+
+function applyOutfit() {
+  const character = document.getElementById('character');
+  setCharacterImage(displayedSrcFor(gameState.scene, gameState.outfits.equipped));
+  character.style.filter = '';
+}
+
+function applyCharPosition(scene) {
+  document.getElementById('charWrap').style.left = SCENE_CHAR_LEFT[scene] || '50%';
+}
+
+/* =========================================================
+   SCENE SWITCHING (fade + walk)
+   ========================================================= */
+function switchScene(name) {
+  if (isTransitioning || gameState.scene === name) return;
+  if (!SCENES[name]) return;
+  isTransitioning = true;
+
+  const scene    = document.getElementById('scene');
+  const charWrap = document.getElementById('charWrap');
+
+  /* clear any in-flight closet-carousel classes so they don't fight walk-out */
+  charWrap.classList.remove('outfit-out-left', 'outfit-out-right', 'outfit-in-left', 'outfit-in-right');
+  isSliding = false;
+
+  charWrap.classList.add('walk-out');
+  scene.classList.add('fade-out');
+
+  setTimeout(() => {
+    /* swap during the dark/empty middle */
+    scene.style.backgroundImage = `url(${SCENES[name]})`;
+    gameState.scene = name;
+    saveState();
+    /* snap character back to the actually-equipped outfit
+       (undoes any locked-preview the user was browsing in the closet) */
+    applyOutfit();
+    renderScreenUI();
+    applyCharPosition(name);
+
+    scene.classList.remove('fade-out');
+    charWrap.classList.remove('walk-out');
+    charWrap.classList.add('walk-in');
+
+    setTimeout(() => {
+      charWrap.classList.remove('walk-in');
+      isTransitioning = false;
+    }, 320);
+  }, 320);
+}
+
+/* =========================================================
+   PER-SCREEN UI
+   ========================================================= */
+function renderScreenUI() {
+  const ui  = document.getElementById('screenUI');
+  const cup = document.getElementById('cup');
+  ui.innerHTML = '';
+  cup.style.display = 'none';
+
+  switch (gameState.scene) {
+    case 'home':
+      /* nothing extra; idle bounce + idle blink scheduler handles personality */
+      break;
+
+    case 'cafe':
+      cup.style.display = 'block';
+      ui.innerHTML = `
+        <div class="menu-card">
+          <div class="menu-title">menu</div>
+          ${CAFE_MENU.map(it => `
+            <button class="menu-pick" data-item="${it.id}" type="button">
+              <span class="pick-name">${it.name}</span>
+              <span class="pick-cost">${it.cost}<svg class="icon-coin" viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.5" fill="#f5d04a" stroke="#c89e2a" stroke-width="1"/>
+                <circle cx="8" cy="8" r="4.5" fill="none" stroke="#c89e2a" stroke-width="0.8"/>
+              </svg></span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      ui.querySelectorAll('.menu-pick').forEach(b => {
+        b.addEventListener('click', () => orderCafeItem(b.dataset.item));
+      });
+      break;
+
+    case 'campus':
+      ui.innerHTML = `
+        <button class="big-btn" id="startGameBtn">start game</button>
+      `;
+      document.getElementById('startGameBtn').addEventListener('click', startCampusGame);
+      break;
+
+    case 'closet':
+      carouselIndex = gameState.outfits.equipped;
+      ui.innerHTML = `
+        <div class="closet-ui">
+          <div class="outfit-label" id="outfitLabel">
+            <div class="outfit-name"></div>
+            <div class="outfit-status"></div>
+          </div>
+          <button class="closet-arrow left" id="closetLeft" type="button" aria-label="previous outfit">
+            <span class="chev"></span>
+          </button>
+          <button class="closet-arrow right" id="closetRight" type="button" aria-label="next outfit">
+            <span class="chev"></span>
+          </button>
+          <button class="wear-btn" id="wearBtn" type="button" hidden>wear</button>
+          <button class="pull-btn-mini" id="pullBtn" type="button">
+            pull a box - ${PULL_COST}
+            <svg class="icon-coin" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" fill="#f5d04a" stroke="#c89e2a" stroke-width="1"/>
+              <circle cx="8" cy="8" r="4.5" fill="none" stroke="#c89e2a" stroke-width="0.8"/>
+            </svg>
+          </button>
+        </div>
+      `;
+      updateOutfitLabel();
+      document.getElementById('closetLeft').addEventListener('click',  () => cycleOutfit(-1));
+      document.getElementById('closetRight').addEventListener('click', () => cycleOutfit(+1));
+      document.getElementById('wearBtn').addEventListener('click', wearCurrent);
+      document.getElementById('pullBtn').addEventListener('click', pullBlindBox);
+      break;
+  }
+}
+
+/* =========================================================
+   ACTIONS
+   ========================================================= */
+function orderCafeItem(id) {
+  const item = CAFE_MENU.find(x => x.id === id);
+  if (!item) return;
+  const btn = document.querySelector(`.menu-pick[data-item="${id}"]`);
+
+  if (gameState.coins < item.cost) {
+    if (btn) {
+      btn.classList.add('shake');
+      setTimeout(() => btn.classList.remove('shake'), 500);
+    }
+    showToast('not enough coins!');
+    return;
+  }
+
+  /* she can always buy — stats clamp at STAT_MAX, but the purchase still goes through
+     (coins spent, animation + toast play). Useful for replaying the matcha reaction. */
+  const willHelpHappy  = item.happiness > 0 && gameState.happiness < STAT_MAX;
+  const willHelpHunger = item.hunger    > 0 && gameState.hunger    < STAT_MAX;
+
+  gameState.coins -= item.cost;
+  const bits = ['-' + item.cost + ' 🪙'];
+  if (willHelpHappy) {
+    gameState.happiness = Math.min(STAT_MAX, gameState.happiness + item.happiness);
+    gameState.lastHappinessTick = Date.now();
+    bits.push('+' + item.happiness + ' happy');
+  }
+  if (willHelpHunger) {
+    gameState.hunger = Math.min(STAT_MAX, gameState.hunger + item.hunger);
+    gameState.lastHungerTick = Date.now();
+    bits.push('+' + item.hunger + ' hunger');
+  }
+  if (!willHelpHappy && !willHelpHunger) bits.push('maxed out 🌸');
+
+  saveState();
+  renderHud();
+  showToast(item.emoji + ' ' + bits.join('  '));
+  playHappy();
+
+  /* per-item face reaction (no-op if the item has no `face` or the outfit has no mapping) */
+  if (item.face) playFaceAnimation(item.face);
+}
+
+function playHappy() {
+  const charWrap = document.getElementById('charWrap');
+  charWrap.classList.add('happy');
+  spawnSparkles();
+  setTimeout(() => charWrap.classList.remove('happy'), 600);
+}
+
+/* =========================================================
+   FACE ANIMATIONS
+   Swaps the character img src to a reaction face for a moment,
+   then reverts to whatever outfit is currently equipped. Silently
+   no-ops if the equipped outfit has no face mapped for this reaction.
+   ========================================================= */
+let faceAnimTimer = null;
+
+function playFaceAnimation(reaction) {
+  /* face animations are only meaningful in the "wearing it out" scenes,
+     not in the closet where we're previewing plain outfit bodies */
+  if (gameState.scene === 'closet') return;
+  const character = document.getElementById('character');
+  if (!character) return;
+  const equipped = OUTFITS[gameState.outfits.equipped];
+  if (!equipped) return;
+  const faces = OUTFIT_FACES[equipped.src];
+  if (!faces || !faces[reaction]) return;
+
+  /* cancel any in-flight reaction so back-to-back triggers don't strand us on a face */
+  if (faceAnimTimer) clearTimeout(faceAnimTimer);
+
+  setCharacterImage(faces[reaction]);
+  faceAnimTimer = setTimeout(() => {
+    /* re-read equipped in case the outfit changed mid-animation */
+    setCharacterImage(displayedSrcFor(gameState.scene, gameState.outfits.equipped));
+    faceAnimTimer = null;
+  }, FACE_ANIM_MS);
+}
+
+/* warm the browser cache so the first reaction doesn't flash */
+function preloadFaceVariants() {
+  Object.values(OUTFIT_FACES).forEach(faces => {
+    Object.values(faces).forEach(src => {
+      const img = new Image();
+      img.src = src;
+    });
+  });
+}
+
+function spawnSparkles() {
+  const charWrap = document.getElementById('charWrap');
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2;
+    const s = document.createElement('span');
+    s.className = 'sparkle';
+    s.style.setProperty('--dx', Math.cos(angle) * 45 + 'px');
+    s.style.setProperty('--dy', Math.sin(angle) * 45 + 'px');
+    s.textContent = i % 2 === 0 ? '✨' : '⭐';
+    charWrap.appendChild(s);
+    setTimeout(() => s.remove(), 800);
+  }
+}
+
+function equipOutfit(i) {
+  if (!gameState.outfits.unlocked.includes(i)) return;
+  gameState.outfits.equipped = i;
+  saveState();
+  applyOutfit();
+  renderScreenUI();
+  playHappy();
+}
+
+/* Closet: equip whatever outfit is currently centered in the carousel.
+   The character stays on the body PNG (we're still in the closet); the new
+   equipped state takes effect visually when the user navigates to home/cafe/etc. */
+function wearCurrent() {
+  if (!gameState.outfits.unlocked.includes(carouselIndex)) return;
+  if (gameState.outfits.equipped === carouselIndex) return;
+  gameState.outfits.equipped = carouselIndex;
+  saveState();
+  updateOutfitLabel();
+  spawnSparkles();
+  showToast('now wearing ' + OUTFITS[carouselIndex].name + ' ✨');
+}
+
+/* =========================================================
+   CLOSET CAROUSEL (transient browse state)
+   ========================================================= */
+let carouselIndex = 0;
+let isSliding = false;
+
+function updateOutfitLabel() {
+  const label   = document.getElementById('outfitLabel');
+  const wearBtn = document.getElementById('wearBtn');
+  if (!label) return;
+  const outfit   = OUTFITS[carouselIndex];
+  const unlocked = gameState.outfits.unlocked.includes(carouselIndex);
+  const equipped = gameState.outfits.equipped === carouselIndex && unlocked;
+
+  let status;
+  if (equipped) {
+    status = '<span class="status-equipped">equipped</span>';
+  } else if (unlocked) {
+    status = '<span class="status-unlocked">tap "wear" to switch</span>';
+  } else {
+    status = `
+      <span class="status-locked">
+        <svg class="icon-lock" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="3.5" y="7" width="9" height="6.5" rx="1" fill="currentColor"/>
+          <path d="M 5 7 V 5.2 a 3 3 0 0 1 6 0 V 7" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        locked - pull a box to unlock
+      </span>
+    `;
+  }
+
+  label.innerHTML = `
+    <div class="outfit-name">${outfit.name}</div>
+    <div class="outfit-status">${status}</div>
+  `;
+
+  /* wear button only shown for unlocked, not-currently-equipped outfits */
+  if (wearBtn) wearBtn.hidden = !(unlocked && !equipped);
+}
+
+function cycleOutfit(dir) {
+  if (isSliding) return;
+  isSliding = true;
+
+  const charWrap  = document.getElementById('charWrap');
+  const character = document.getElementById('character');
+  const len       = OUTFITS.length;
+  const nextIndex = (carouselIndex + dir + len) % len;
+
+  const outClass = dir > 0 ? 'outfit-out-left'  : 'outfit-out-right';
+  const inClass  = dir > 0 ? 'outfit-in-right'  : 'outfit-in-left';
+
+  charWrap.classList.add(outClass);
+
+  setTimeout(() => {
+    carouselIndex = nextIndex;
+    /* closet preview is always the plain outfit body; equipping is explicit via the wear button */
+    setCharacterImage(OUTFITS[nextIndex].src);
+    character.style.filter = '';
+    updateOutfitLabel();
+
+    charWrap.classList.remove(outClass);
+    charWrap.classList.add(inClass);
+
+    setTimeout(() => {
+      charWrap.classList.remove(inClass);
+      isSliding = false;
+    }, 250);
+  }, 250);
+}
+
+function startCampusGame() {
+  /* opens the campus games overlay (selection -> lane catcher / flappy) */
+  CampusGames.open();
+}
+
+/* =========================================================
+   BLIND BOX
+   ========================================================= */
+function pullBlindBox() {
+  const pullBtn = document.getElementById('pullBtn');
+  if (!pullBtn) return;
+
+  if (gameState.coins < PULL_COST) {
+    pullBtn.classList.add('shake');
+    showToast('not enough coins!');
+    setTimeout(() => pullBtn.classList.remove('shake'), 500);
+    return;
+  }
+
+  const lockedSlots = OUTFITS.map((_, i) => i)
+    .filter(i => !gameState.outfits.unlocked.includes(i));
+
+  if (lockedSlots.length === 0) {
+    showToast('all outfits unlocked!');
+    return;
+  }
+
+  gameState.coins -= PULL_COST;
+  saveState();
+  renderHud();
+
+  const newSlot = lockedSlots[Math.floor(Math.random() * lockedSlots.length)];
+
+  /* swipe-to-open mystery bag (mirrors the intro bag mechanic) */
+  showOverlay(`
+    <div class="blindbox">
+      <div class="bag-instruction blindbag-hint">swipe the bag to open!</div>
+      <div class="bag-wrap">
+        <span class="bag blindbag" id="blindBag">🛍️</span>
+      </div>
+    </div>
+  `);
+
+  const overlay = document.getElementById('overlay');
+  const bag     = document.getElementById('blindBag');
+
+  let dragging = false;
+  let startX = 0;
+  let torn = false;
+
+  function getX(e) {
+    return e.clientX !== undefined ? e.clientX
+         : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+  }
+  function onDown(e) {
+    e.preventDefault();
+    dragging = true;
+    startX = getX(e);
+    if (e.pointerId !== undefined && bag.setPointerCapture) {
+      try { bag.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  }
+  function onMove(e) {
+    if (!dragging || torn) return;
+    const dx  = getX(e) - startX;
+    const adx = Math.abs(dx);
+    const scale = 1 + Math.min(adx, 100) / 100 * 0.35;
+    bag.style.transform = `scale(${scale}) rotate(${dx * 0.25}deg)`;
+    if (adx > 80) tearBag();
+  }
+  function onUp() {
+    dragging = false;
+    if (!torn) bag.style.transform = '';
+  }
+  function cleanup() {
+    bag.removeEventListener('pointerdown', onDown);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    bag.removeEventListener('touchstart', onDown);
+    window.removeEventListener('touchmove', onMove);
+    window.removeEventListener('touchend', onUp);
+  }
+  function tearBag() {
+    if (torn) return;
+    torn = true;
+    bag.classList.add('tear');
+    spawnConfetti(overlay);
+
+    setTimeout(() => {
+      cleanup();
+      overlay.innerHTML = `
+        <div class="reveal">
+          <div class="reveal-label">unlocked!</div>
+          <div class="reveal-name">${OUTFITS[newSlot].name}</div>
+        </div>
+      `;
+      spawnConfetti(overlay);
+      gameState.outfits.unlocked.push(newSlot);
+      /* auto-equip the freshly pulled outfit so she's wearing the new look immediately
+         and it persists across scene changes (cafe / campus / home) */
+      gameState.outfits.equipped = newSlot;
+      carouselIndex = newSlot;
+      applyOutfit();
+      saveState();
+
+      setTimeout(() => {
+        hideOverlay();
+        renderScreenUI();
+      }, 2100);
+    }, 600);
+  }
+
+  bag.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  /* touch fallback for older browsers */
+  bag.addEventListener('touchstart', onDown, { passive: false });
+  window.addEventListener('touchmove', onMove, { passive: false });
+  window.addEventListener('touchend', onUp);
+}
+
+function spawnConfetti(host) {
+  const colors = ['var(--rose)', 'var(--sage)', 'var(--teal)', 'var(--cream)', '#ffd84d'];
+  for (let i = 0; i < 22; i++) {
+    const c = document.createElement('span');
+    c.className = 'confetti';
+    c.style.left = (Math.random() * 100) + '%';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDelay = (Math.random() * 0.5) + 's';
+    c.style.transform = `rotate(${Math.random() * 360}deg)`;
+    host.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+/* =========================================================
+   OVERLAYS + TOASTS
+   ========================================================= */
+function showOverlay(html) {
+  const overlay = document.getElementById('overlay');
+  overlay.innerHTML = html;
+  overlay.classList.add('active');
+}
+
+function hideOverlay() {
+  const overlay = document.getElementById('overlay');
+  overlay.classList.remove('active');
+  setTimeout(() => { overlay.innerHTML = ''; }, 250);
+}
+
+function showToast(msg) {
+  const area = document.getElementById('toastArea');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  area.appendChild(toast);
+  setTimeout(() => toast.classList.add('fade-out'), 3500);
+  setTimeout(() => toast.remove(), 4000);
+}
+
+/* =========================================================
+   IDLE EXPRESSION SCHEDULER (every 8-12s)
+   ========================================================= */
+function scheduleIdleExpression() {
+  const next = 8000 + Math.random() * 4000;
+  setTimeout(() => {
+    const charWrap = document.getElementById('charWrap');
+    charWrap.classList.add('idle-blink');
+    setTimeout(() => charWrap.classList.remove('idle-blink'), 600);
+    scheduleIdleExpression();
+  }, next);
+}
+
+/* =========================================================
+   D-PAD WIRING
+   ========================================================= */
+function setupDpad() {
+  document.querySelectorAll('.dpad-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.scene;
+      /* while a game is open, the d-pad drives the game instead of switching scenes */
+      if (CampusGames.isActive()) {
+        CampusGames.handleDpadDir(target);
+        return;
+      }
+      if (target) switchScene(target);
+    });
+  });
+
+  /* keyboard fallback for dev/testing */
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    if (CampusGames.isActive()) {
+      CampusGames.handleKey(e);
+      return;
+    }
+    const map = { ArrowUp: 'home', ArrowRight: 'cafe', ArrowDown: 'campus', ArrowLeft: 'closet' };
+    if (map[e.key]) switchScene(map[e.key]);
+  });
+}
+
+/* =========================================================
+   FIRST-LAUNCH INTRO (option B: minimal pastel screen)
+   ========================================================= */
+function runIntro() {
+  showOverlay(`
+    <div class="intro intro-bg" id="introRoot">
+      <div class="intro-title">a letter for you</div>
+      <div class="letter-card" id="letterCard">
+        <div class="letter-text">
+          I can't believe I met you last year. Love you, happy birthday.
+          Please don't judge, I tried my best.
+        </div>
+        <button class="intro-btn" id="letterNext">next</button>
+      </div>
+    </div>
+  `);
+
+  requestAnimationFrame(() => {
+    document.getElementById('letterCard').classList.add('slide-in');
+  });
+
+  document.getElementById('letterNext').addEventListener('click', showBag);
+}
+
+function showBag() {
+  const overlay = document.getElementById('overlay');
+  overlay.innerHTML = `
+    <div class="intro intro-bg">
+      <div class="intro-title">a gift!</div>
+      <div class="bag-instruction">drag the bag to open!</div>
+      <div class="bag-wrap">
+        <span class="bag" id="bag">🎁</span>
+      </div>
+    </div>
+  `;
+
+  const bag = document.getElementById('bag');
+  let dragging = false;
+  let startX = 0;
+  let torn = false;
+
+  function getX(e) {
+    return e.clientX !== undefined ? e.clientX
+         : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+  }
+
+  function onDown(e) {
+    e.preventDefault();
+    dragging = true;
+    startX = getX(e);
+    if (e.pointerId !== undefined && bag.setPointerCapture) {
+      try { bag.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  }
+
+  function onMove(e) {
+    if (!dragging || torn) return;
+    const dx = getX(e) - startX;
+    const adx = Math.abs(dx);
+    const scale = 1 + Math.min(adx, 100) / 100 * 0.35;
+    bag.style.transform = `scale(${scale}) rotate(${dx * 0.25}deg)`;
+    if (adx > 80) tearBag();
+  }
+
+  function onUp() {
+    dragging = false;
+    if (!torn) bag.style.transform = '';
+  }
+
+  function tearBag() {
+    if (torn) return;
+    torn = true;
+    bag.classList.add('tear');
+    spawnConfetti(document.getElementById('overlay'));
+    setTimeout(showCharacterPop, 600);
+  }
+
+  bag.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  /* touch fallback for older browsers */
+  bag.addEventListener('touchstart', onDown, { passive: false });
+  window.addEventListener('touchmove', onMove, { passive: false });
+  window.addEventListener('touchend', onUp);
+}
+
+function showCharacterPop() {
+  const overlay = document.getElementById('overlay');
+  overlay.innerHTML = `
+    <div class="intro intro-bg">
+      <img class="pop-character" src="assets/outfits/enaya.png" alt="Enaya appears!">
+    </div>
+  `;
+  setTimeout(() => {
+    gameState.introSeen = true;
+    saveState();
+    hideOverlay();
+    /* enter home with a soft fade in */
+    document.getElementById('scene').style.backgroundImage = `url(${SCENES.home})`;
+    gameState.scene = 'home';
+    saveState();
+    applyCharPosition('home');
+    renderScreenUI();
+  }, 1200);
+}
+
+/* =========================================================
+   LOW-STAT NOTIFICATIONS
+   ========================================================= */
+function checkLowStatToasts() {
+  setTimeout(() => {
+    if (gameState.hunger <= 1) {
+      showToast('your pet is hungry! visit the café 🍵');
+    }
+  }, 1500);
+  setTimeout(() => {
+    if (gameState.happiness <= 1) {
+      showToast('your pet misses you! 🌸');
+    }
+  }, 3500);
+}
+
+/* =========================================================
+   CAMPUS GAMES MODULE
+   - selection screen with two game cards
+   - GameA: top-down lane catcher
+   - GameB: side-scroll flappy
+   - shared end screen (score -> coins)
+   - exposed via CampusGames.open() / .close() / .isActive()
+     and CampusGames.handleKey() / .handleDpadDir() so the
+     existing d-pad + arrow keys feed the game while it's open
+   ========================================================= */
+const CampusGames = (function () {
+  const TRACK_W = 245;
+  const TRACK_H = 290;
+
+  const A = {
+    COMMON_PTS: 1, RARE_PTS: 5, BAD_PTS: -1,
+    SPAWN_MS: 1000, SPAWN_FLOOR: 500, SPAWN_RAMP: 8,
+    SPEED_START: 2.4, SPEED_MAX: 8, SPEED_RAMP: 0.04,
+    WEIGHTS: { matcha: 30, dessert: 25, coin: 12, star: 8, homework: 12, laptop: 8, bomb: 5 }
+  };
+  const B = {
+    GRAVITY: 0.18, FLAP: -3.6, DESCEND: 2.4, MAX_FALL: 6,
+    GAP_H: 92, GAP_MIN: 60, GAP_MAX: 220, PIPE_W: 42,
+    SCROLL_START: 2.0, SCROLL_MAX: 4.6, PIPE_SPAWN_MS: 1500,
+    COIN_PTS: 5, PASS_PTS: 1,
+    PLAYER_W: 44, PLAYER_H: 64, PLAYER_X: 50,
+    FLOOR_Y: 276, CEILING_Y: 4
+  };
+  const A_LANES = [TRACK_W * (1/6), TRACK_W * 0.5, TRACK_W * (5/6)];
+  const A_PW = 52, A_PH = 78, A_PB = 14;
+
+  const root = document.getElementById('cgRoot');
+  const screens = {
+    selection: document.getElementById('cgSelection'),
+    gameA:     document.getElementById('cgGameA'),
+    gameB:     document.getElementById('cgGameB'),
+    end:       document.getElementById('cgEnd')
+  };
+  const dpadEl = document.querySelector('.dpad');
+
+  let currentScreen = 'selection';
+  let lastGame = null;
+  let lastEarned = 0;
+
+  function isActive() { return root.classList.contains('active'); }
+
+  function routeTo(name) {
+    Object.keys(screens).forEach(k => screens[k].classList.remove('active'));
+    screens[name].classList.add('active');
+    currentScreen = name;
+  }
+
+  function setPlayerSprite() {
+    const src = OUTFITS[gameState.outfits.equipped].src;
+    document.getElementById('cgPlayerA').style.backgroundImage = `url('${src}')`;
+    document.getElementById('cgPlayerB').style.backgroundImage = `url('${src}')`;
+  }
+
+  function open() {
+    setPlayerSprite();
+    GameA.showStartPrompt();
+    GameB.showStartPrompt();
+    routeTo('selection');
+    root.classList.add('active');
+    dpadEl.classList.add('cg-locked');
+  }
+  function close() {
+    GameA.stop();
+    GameB.stop();
+    root.classList.remove('active');
+    dpadEl.classList.remove('cg-locked');
+  }
+
+  /* =========================================================
+     GAME A: LANE CATCHER
+     ========================================================= */
+  const GameA = (function () {
+    const elPlayer    = document.getElementById('cgPlayerA');
+    const elItems     = document.getElementById('cgItemsA');
+    const elScore     = document.getElementById('cgScoreA');
+    const elDist      = document.getElementById('cgDistA');
+    const elLaneLines = document.getElementById('cgLaneLinesA');
+    const elStart     = document.getElementById('cgStartA');
+    const elTrack     = screens.gameA.querySelector('.cg-track');
+    const elTap       = document.getElementById('cgTapA');
+
+    let s = freshState();
+    let rafId = 0;
+
+    function freshState() {
+      return {
+        playerLane: 1, score: 0, distance: 0,
+        speed: A.SPEED_START, items: [],
+        spawnTimer: 0, spawnInterval: A.SPAWN_MS,
+        bgOffset: 0, running: false, lastFrame: 0
+      };
+    }
+
+    const ITEM_DEF = {
+      matcha:   { w: 26, h: 30, type: 'good', pts: A.COMMON_PTS, popup: '+1' },
+      dessert:  { w: 26, h: 26, type: 'good', pts: A.COMMON_PTS, popup: '+1' },
+      coin:     { w: 22, h: 22, type: 'rare', pts: A.RARE_PTS,   popup: '+5' },
+      star:     { w: 24, h: 24, type: 'rare', pts: A.RARE_PTS,   popup: '+5' },
+      homework: { w: 28, h: 28, type: 'bad',  pts: A.BAD_PTS,    popup: '-1' },
+      laptop:   { w: 32, h: 22, type: 'bad',  pts: A.BAD_PTS,    popup: '-1' },
+      bomb:     { w: 28, h: 30, type: 'bomb', pts: 0,            popup: 'BOOM' }
+    };
+
+    function svgFor(type) {
+      switch (type) {
+        case 'matcha': return `
+          <svg viewBox="0 0 26 30">
+            <path d="M5 8 L21 8 L19 26 Q19 28 17 28 L9 28 Q7 28 7 26 Z"
+                  fill="#a4cf80" stroke="#3f5230" stroke-width="1.4"/>
+            <ellipse cx="13" cy="8" rx="8" ry="2.4" fill="#e8f4d4" stroke="#3f5230" stroke-width="1.2"/>
+            <path d="M21 12 Q24 13 23 17 Q22 18 21 17"
+                  fill="none" stroke="#3f5230" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>`;
+        case 'dessert': return `
+          <svg viewBox="0 0 26 26">
+            <rect x="3" y="12" width="20" height="11" rx="2" fill="#f0c8d8" stroke="#9c4c6c" stroke-width="1.4"/>
+            <path d="M3 14 Q8 8 13 12 Q18 8 23 14 L23 16 L3 16 Z"
+                  fill="#fff0f7" stroke="#9c4c6c" stroke-width="1.2"/>
+            <circle cx="13" cy="6" r="3" fill="#f5d04a" stroke="#9c4c6c" stroke-width="1.2"/>
+          </svg>`;
+        case 'coin': return `
+          <svg viewBox="0 0 22 22">
+            <circle cx="11" cy="11" r="9" fill="#f5d04a" stroke="#8a6018" stroke-width="1.4"/>
+            <circle cx="11" cy="11" r="5" fill="none" stroke="#8a6018" stroke-width="1"/>
+            <text x="11" y="14.5" text-anchor="middle" font-size="8" font-weight="bold" fill="#8a6018">$</text>
+          </svg>`;
+        case 'star': return `
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2 L15 9 L22 9.5 L17 14 L18.5 21 L12 17.5 L5.5 21 L7 14 L2 9.5 L9 9 Z"
+                  fill="#ffe579" stroke="#8a6018" stroke-width="1.3" stroke-linejoin="round"/>
+          </svg>`;
+        case 'homework': return `
+          <svg viewBox="0 0 28 28">
+            <rect x="3" y="2" width="22" height="24" rx="1.5" fill="#fafafa" stroke="#444" stroke-width="1.4"/>
+            <line x1="6"  y1="8"  x2="22" y2="8"  stroke="#888" stroke-width="1.2"/>
+            <line x1="6"  y1="12" x2="22" y2="12" stroke="#888" stroke-width="1.2"/>
+            <line x1="6"  y1="16" x2="22" y2="16" stroke="#888" stroke-width="1.2"/>
+            <line x1="6"  y1="20" x2="18" y2="20" stroke="#888" stroke-width="1.2"/>
+          </svg>`;
+        case 'laptop': return `
+          <svg viewBox="0 0 32 22">
+            <rect x="3" y="3" width="26" height="14" rx="1.5" fill="#5a6470" stroke="#1f2932" stroke-width="1.4"/>
+            <rect x="5" y="5" width="22" height="10" rx="0.6" fill="#1f2932"/>
+            <rect x="1" y="17" width="30" height="3" rx="1" fill="#3a4350" stroke="#1f2932" stroke-width="1"/>
+          </svg>`;
+        case 'bomb': return `
+          <svg viewBox="0 0 28 30">
+            <rect x="3" y="3" width="22" height="24" rx="1.5" fill="#fafafa" stroke="#a02020" stroke-width="2"/>
+            <line x1="6" y1="7" x2="22" y2="7" stroke="#a02020" stroke-width="1" stroke-dasharray="2 1.5"/>
+            <path d="M7 11 L21 25 M21 11 L7 25" stroke="#cc1f1f" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`;
+      }
+      return '';
+    }
+
+    const _wTypes = Object.keys(A.WEIGHTS);
+    const _wTotal = _wTypes.reduce((a, k) => a + A.WEIGHTS[k], 0);
+    function pickType() {
+      let r = Math.random() * _wTotal;
+      for (let i = 0; i < _wTypes.length; i++) {
+        r -= A.WEIGHTS[_wTypes[i]];
+        if (r <= 0) return _wTypes[i];
+      }
+      return _wTypes[_wTypes.length - 1];
+    }
+
+    function positionPlayer() {
+      elPlayer.style.left = (A_LANES[s.playerLane] - A_PW / 2) + 'px';
+    }
+    function move(dir) {
+      if (!s.running) return;
+      s.playerLane = Math.max(0, Math.min(2, s.playerLane + dir));
+      positionPlayer();
+    }
+
+    function spawnItem() {
+      const lane = Math.floor(Math.random() * 3);
+      const type = pickType();
+      const def  = ITEM_DEF[type];
+      const el = document.createElement('div');
+      el.className = 'cg-itemA';
+      el.style.width  = def.w + 'px';
+      el.style.height = def.h + 'px';
+      el.style.left   = (A_LANES[lane] - def.w / 2) + 'px';
+      el.style.top    = (-def.h - 10) + 'px';
+      el.innerHTML = svgFor(type);
+      elItems.appendChild(el);
+      s.items.push({ el, lane, type, y: -def.h - 10, h: def.h, def });
+    }
+
+    function showPopup(text, lane, kind) {
+      const p = document.createElement('div');
+      p.className = 'cg-popup ' + kind;
+      p.textContent = text;
+      p.style.left = A_LANES[lane] + 'px';
+      p.style.top  = (TRACK_H - A_PB - A_PH - 8) + 'px';
+      elTrack.appendChild(p);
+      setTimeout(() => p.remove(), 720);
+    }
+
+    function loop(now) {
+      if (!s.running) return;
+      const dt = Math.min(48, now - s.lastFrame);
+      s.lastFrame = now;
+      const dtScale = dt / 16;
+
+      s.spawnTimer += dt;
+      if (s.spawnTimer >= s.spawnInterval) {
+        s.spawnTimer = 0;
+        spawnItem();
+        s.spawnInterval = Math.max(A.SPAWN_FLOOR, s.spawnInterval - A.SPAWN_RAMP);
+        s.speed = Math.min(A.SPEED_MAX, s.speed + A.SPEED_RAMP);
+      }
+
+      const playerYTop = TRACK_H - A_PB - A_PH;
+      const playerYBot = playerYTop + A_PH;
+
+      for (let i = s.items.length - 1; i >= 0; i--) {
+        const it = s.items[i];
+        it.y += s.speed * dtScale;
+        it.el.style.top = it.y + 'px';
+        if (it.lane === s.playerLane) {
+          if (it.y + it.h > playerYTop && it.y < playerYBot) {
+            handleHit(it, i);
+            continue;
+          }
+        }
+        if (it.y > TRACK_H + 30) {
+          it.el.remove();
+          s.items.splice(i, 1);
+        }
+      }
+      s.bgOffset = (s.bgOffset + s.speed * dtScale) % 30;
+      elLaneLines.style.backgroundPosition =
+        `33.33% ${s.bgOffset}px, 66.66% ${s.bgOffset}px`;
+      s.distance += s.speed * dtScale;
+      elDist.textContent = Math.floor(s.distance / 10);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function handleHit(it, idx) {
+      const { def } = it;
+      if (def.type === 'bomb') {
+        it.el.remove(); s.items.splice(idx, 1);
+        showPopup(def.popup, it.lane, 'bad');
+        end(); return;
+      }
+      s.score += def.pts;
+      elScore.textContent = s.score;
+      showPopup(def.popup, it.lane,
+        def.type === 'rare' ? 'huge' :
+        def.type === 'bad'  ? 'bad'  : 'good');
+      const cls = def.type === 'bad' ? 'bad-flash' : 'flash';
+      elPlayer.classList.remove(cls);
+      void elPlayer.offsetWidth;
+      elPlayer.classList.add(cls);
+      it.el.remove(); s.items.splice(idx, 1);
+    }
+
+    function reset() {
+      while (elItems.firstChild) elItems.removeChild(elItems.firstChild);
+      elTrack.querySelectorAll('.cg-popup').forEach(p => p.remove());
+      elPlayer.classList.remove('hurt', 'flash', 'bad-flash');
+      s = freshState();
+      elScore.textContent = '0';
+      elDist.textContent  = '0';
+      positionPlayer();
+    }
+    function start() {
+      cancelAnimationFrame(rafId);
+      reset();
+      s.running = true;
+      s.lastFrame = performance.now();
+      elStart.classList.add('hidden');
+      rafId = requestAnimationFrame(loop);
+    }
+    function showStartPrompt() { reset(); elStart.classList.remove('hidden'); }
+    function stop() { s.running = false; cancelAnimationFrame(rafId); }
+    function end() {
+      s.running = false; cancelAnimationFrame(rafId);
+      elPlayer.classList.add('hurt');
+      setTimeout(() => awardAndShowEnd(s.score, 'A'), 280);
+    }
+
+    elTap.addEventListener('pointerdown', (e) => {
+      const t = e.target.closest('.cg-tap'); if (!t) return;
+      if (!s.running) { start(); return; }
+      if (t.dataset.act === 'left')  move(-1);
+      if (t.dataset.act === 'right') move(+1);
+    });
+    elStart.addEventListener('pointerdown', start);
+
+    return { start, stop, showStartPrompt, move, isRunning: () => s.running };
+  })();
+
+  /* =========================================================
+     GAME B: FLAPPY
+     ========================================================= */
+  const GameB = (function () {
+    const elPlayer    = document.getElementById('cgPlayerB');
+    const elPipes     = document.getElementById('cgPipesB');
+    const elPipeCoins = document.getElementById('cgPipeCoinsB');
+    const elScore     = document.getElementById('cgScoreB');
+    const elBest      = document.getElementById('cgBestB');
+    const elStart     = document.getElementById('cgStartB');
+    const elTap       = document.getElementById('cgTapB');
+    const elClouds    = document.getElementById('cgClouds');
+
+    let s = freshState();
+    let rafId = 0;
+    let bestScore = 0;
+    let clouds = [];
+
+    function freshState() {
+      return {
+        y: TRACK_H * 0.4, vy: 0,
+        pipes: [], coins: [],
+        score: 0, spawnTimer: 0,
+        scrollSpeed: B.SCROLL_START,
+        running: false, lastFrame: 0
+      };
+    }
+
+    function buildClouds() {
+      elClouds.innerHTML = '';
+      clouds = [];
+      for (let i = 0; i < 4; i++) {
+        const c = document.createElement('div');
+        c.className = 'cg-cloud';
+        const y = 8 + Math.random() * 110;
+        const x = (i * 70) + Math.random() * 30;
+        c.style.left = x + 'px';
+        c.style.top  = y + 'px';
+        elClouds.appendChild(c);
+        clouds.push({ el: c, x, y, speed: 0.4 + Math.random() * 0.3 });
+      }
+    }
+
+    function positionPlayer() {
+      elPlayer.style.left = B.PLAYER_X + 'px';
+      elPlayer.style.top  = s.y + 'px';
+      const tilt = Math.max(-25, Math.min(60, s.vy * 8));
+      elPlayer.style.transform = `rotate(${tilt}deg)`;
+    }
+
+    function flap() { if (!s.running) return; s.vy = B.FLAP; }
+    function dive() { if (!s.running) return; s.vy = B.DESCEND; }
+
+    function spawnPipe() {
+      const gapH = B.GAP_H;
+      const gapCenter = B.GAP_MIN + Math.random() * (B.GAP_MAX - B.GAP_MIN);
+      const gapTop    = gapCenter - gapH / 2;
+      const gapBottom = gapCenter + gapH / 2;
+      const x = TRACK_W + 4;
+
+      const top = document.createElement('div');
+      top.className = 'cg-pipe top';
+      top.style.left   = x + 'px';
+      top.style.top    = '0px';
+      top.style.height = Math.max(0, gapTop) + 'px';
+      top.style.width  = B.PIPE_W + 'px';
+      elPipes.appendChild(top);
+
+      const bot = document.createElement('div');
+      bot.className = 'cg-pipe bottom';
+      bot.style.left   = x + 'px';
+      bot.style.top    = gapBottom + 'px';
+      bot.style.height = Math.max(0, B.FLOOR_Y - gapBottom) + 'px';
+      bot.style.width  = B.PIPE_W + 'px';
+      elPipes.appendChild(bot);
+
+      const coinEl = document.createElement('div');
+      coinEl.className = 'cg-flapCoin';
+      coinEl.style.left = (x + B.PIPE_W / 2 - 9) + 'px';
+      coinEl.style.top  = (gapCenter - 9) + 'px';
+      elPipeCoins.appendChild(coinEl);
+
+      s.pipes.push({ x, gapTop, gapBottom, passed: false, topEl: top, botEl: bot });
+      s.coins.push({ x: x + B.PIPE_W / 2 - 9, y: gapCenter - 9, el: coinEl, taken: false });
+    }
+
+    function loop(now) {
+      if (!s.running) return;
+      const dt = Math.min(48, now - s.lastFrame);
+      s.lastFrame = now;
+      const dtScale = dt / 16;
+
+      s.vy = Math.min(B.MAX_FALL, s.vy + B.GRAVITY * dtScale);
+      s.y += s.vy * dtScale;
+
+      clouds.forEach(c => {
+        c.x -= c.speed * dtScale;
+        if (c.x < -60) c.x = TRACK_W + 10;
+        c.el.style.left = c.x + 'px';
+      });
+
+      s.spawnTimer += dt;
+      if (s.spawnTimer >= B.PIPE_SPAWN_MS) {
+        s.spawnTimer = 0;
+        spawnPipe();
+        s.scrollSpeed = Math.min(B.SCROLL_MAX, s.scrollSpeed + 0.08);
+      }
+
+      const px1 = B.PLAYER_X + 6;
+      const px2 = B.PLAYER_X + B.PLAYER_W - 6;
+      const py1 = s.y + 6;
+      const py2 = s.y + B.PLAYER_H - 6;
+
+      for (let i = s.pipes.length - 1; i >= 0; i--) {
+        const p = s.pipes[i];
+        p.x -= s.scrollSpeed * dtScale;
+        p.topEl.style.left = p.x + 'px';
+        p.botEl.style.left = p.x + 'px';
+        const pipeRight = p.x + B.PIPE_W;
+        const xOverlap = pipeRight > px1 && p.x < px2;
+        if (xOverlap) {
+          if (py1 < p.gapTop || py2 > p.gapBottom) { end(); return; }
+        }
+        if (!p.passed && pipeRight < B.PLAYER_X) {
+          p.passed = true;
+          s.score += B.PASS_PTS;
+          elScore.textContent = s.score;
+        }
+        if (pipeRight < -10) {
+          p.topEl.remove(); p.botEl.remove();
+          s.pipes.splice(i, 1);
+        }
+      }
+
+      for (let i = s.coins.length - 1; i >= 0; i--) {
+        const c = s.coins[i];
+        if (c.taken) continue;
+        c.x -= s.scrollSpeed * dtScale;
+        c.el.style.left = c.x + 'px';
+        const cx2 = c.x + 18;
+        const cy2 = c.y + 18;
+        const overlap = cx2 > px1 && c.x < px2 && cy2 > py1 && c.y < py2;
+        if (overlap) {
+          c.taken = true; c.el.remove();
+          s.coins.splice(i, 1);
+          s.score += B.COIN_PTS;
+          elScore.textContent = s.score;
+          continue;
+        }
+        if (c.x < -25) { c.el.remove(); s.coins.splice(i, 1); }
+      }
+
+      if (s.y + B.PLAYER_H >= B.FLOOR_Y) { s.y = B.FLOOR_Y - B.PLAYER_H; end(); return; }
+      if (s.y <= B.CEILING_Y) { s.y = B.CEILING_Y; s.vy = 0; }
+
+      positionPlayer();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function reset() {
+      while (elPipes.firstChild) elPipes.removeChild(elPipes.firstChild);
+      while (elPipeCoins.firstChild) elPipeCoins.removeChild(elPipeCoins.firstChild);
+      elPlayer.classList.remove('hurt');
+      s = freshState();
+      elScore.textContent = '0';
+      elBest.textContent  = bestScore;
+      buildClouds();
+      positionPlayer();
+    }
+    function start() {
+      cancelAnimationFrame(rafId);
+      reset();
+      s.running = true;
+      s.lastFrame = performance.now();
+      s.vy = B.FLAP * 0.8;
+      elStart.classList.add('hidden');
+      rafId = requestAnimationFrame(loop);
+    }
+    function showStartPrompt() { reset(); elStart.classList.remove('hidden'); }
+    function stop() { s.running = false; cancelAnimationFrame(rafId); }
+    function end() {
+      s.running = false; cancelAnimationFrame(rafId);
+      elPlayer.classList.add('hurt');
+      if (s.score > bestScore) { bestScore = s.score; elBest.textContent = bestScore; }
+      setTimeout(() => awardAndShowEnd(s.score, 'B'), 280);
+    }
+
+    elTap.addEventListener('pointerdown', (e) => {
+      const t = e.target.closest('.cg-tap'); if (!t) return;
+      if (!s.running) { start(); return; }
+      if (t.dataset.act === 'flap') flap();
+      if (t.dataset.act === 'dive') dive();
+    });
+    elStart.addEventListener('pointerdown', start);
+
+    return { start, stop, showStartPrompt, flap, dive, isRunning: () => s.running };
+  })();
+
+  /* =========================================================
+     END SCREEN
+     ========================================================= */
+  function awardAndShowEnd(score, gameId) {
+    lastGame = gameId;
+    lastEarned = Math.max(0, score);
+    document.getElementById('cgFinalScore').textContent = score;
+    document.getElementById('cgFinalCoins').textContent = lastEarned;
+    if (lastEarned > 0) {
+      gameState.coins += lastEarned;
+      saveState();
+      renderHud();
+    }
+    routeTo('end');
+  }
+
+  /* =========================================================
+     INPUT ROUTING
+     ========================================================= */
+  function handleDpadDir(dir) {
+    if (currentScreen === 'gameA') {
+      if (!GameA.isRunning()) { GameA.start(); return; }
+      if (dir === 'closet') GameA.move(-1);
+      if (dir === 'cafe')   GameA.move(+1);
+    } else if (currentScreen === 'gameB') {
+      if (!GameB.isRunning()) { GameB.start(); return; }
+      if (dir === 'home')   GameB.flap();
+      if (dir === 'campus') GameB.dive();
+    }
+  }
+
+  function handleKey(e) {
+    if (currentScreen === 'gameA') {
+      if (!GameA.isRunning() &&
+          (e.key === ' ' || e.key === 'Enter' ||
+           e.key === 'ArrowLeft' || e.key === 'ArrowRight' ||
+           e.key === 'a' || e.key === 'A' || e.key === 'd' || e.key === 'D')) {
+        e.preventDefault(); GameA.start(); return;
+      }
+      if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') { e.preventDefault(); GameA.move(-1); }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); GameA.move(+1); }
+    } else if (currentScreen === 'gameB') {
+      if (!GameB.isRunning() &&
+          (e.key === ' ' || e.key === 'Enter' ||
+           e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault(); GameB.start(); return;
+      }
+      if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault(); GameB.flap();
+      }
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        e.preventDefault(); GameB.dive();
+      }
+    } else if (currentScreen === 'end' && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      document.getElementById('cgPlayAgain').click();
+    } else if (e.key === 'Escape') {
+      if (currentScreen === 'end' || currentScreen === 'selection') close();
+      else { GameA.stop(); GameB.stop(); routeTo('selection'); }
+    }
+  }
+
+  /* =========================================================
+     WIRING
+     ========================================================= */
+  document.querySelectorAll('.cg-sel-card').forEach(c => {
+    c.addEventListener('click', () => {
+      const g = c.dataset.game;
+      if (g === 'A') { routeTo('gameA'); GameA.showStartPrompt(); }
+      else           { routeTo('gameB'); GameB.showStartPrompt(); }
+    });
+  });
+  document.getElementById('cgSelClose').addEventListener('click', close);
+  document.getElementById('cgGameAClose').addEventListener('click', () => { GameA.stop(); routeTo('selection'); });
+  document.getElementById('cgGameBClose').addEventListener('click', () => { GameB.stop(); routeTo('selection'); });
+  document.getElementById('cgPlayAgain').addEventListener('click', () => {
+    if (lastGame === 'A') { routeTo('gameA'); GameA.start(); }
+    else if (lastGame === 'B') { routeTo('gameB'); GameB.start(); }
+    else routeTo('selection');
+  });
+  document.getElementById('cgLeave').addEventListener('click', close);
+
+  return { open, close, isActive, handleDpadDir, handleKey };
+})();
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function init() {
+  gameState = loadState();
+  tickStats();
+
+  /* always render hud + outfit + idle scheduler regardless of intro */
+  applyOutfit();
+  renderHud();
+  scheduleIdleExpression();
+  setupDpad();
+  preloadFaceVariants();
+
+  /* tap the character to play the per-outfit surprised reaction */
+  const characterImg = document.getElementById('character');
+  if (characterImg) {
+    characterImg.addEventListener('click', () => playFaceAnimation('surprised'));
+  }
+
+  if (!gameState.introSeen) {
+    runIntro();
+  } else {
+    const startScene = SCENES[gameState.scene] ? gameState.scene : 'home';
+    document.getElementById('scene').style.backgroundImage = `url(${SCENES[startScene]})`;
+    gameState.scene = startScene;
+    applyCharPosition(startScene);
+    renderScreenUI();
+    checkLowStatToasts();
+  }
+}
+
+init();
+
+/* =========================================================
+   ELECTRON SHAKE RECEIVER
+   Listens for "user shook the window" events from the main process
+   (exposed via the preload bridge as window.petAPI.onShake). No-op when
+   running in a plain browser since petAPI won't exist.
+   ========================================================= */
+if (window.petAPI && typeof window.petAPI.onShake === 'function') {
+  window.petAPI.onShake(() => {
+    const charWrap = document.getElementById('charWrap');
+    if (!charWrap) return;
+    /* clear and re-add so back-to-back shakes restart the animation */
+    charWrap.classList.remove('pet-shake');
+    void charWrap.offsetWidth;
+    charWrap.classList.add('pet-shake');
+    setTimeout(() => charWrap.classList.remove('pet-shake'), 700);
+  });
+}
+</script>
+</body>
+</html>

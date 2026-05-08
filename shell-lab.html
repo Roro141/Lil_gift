@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shell Lab — Campus Pal</title>
+<style>
+/*Glabal variables for themes if i wanna color chnage in the futre change these*/
+:root {
+  --rose:        #D3968C;
+  --rose-light:  #E5B5AD;
+  --rose-dark:   #A06C63;
+  --rose-deeper: #8a5d54;
+  --green:       #0A3323;
+  --teal:        #105666;
+  --sage:        #839958;
+  --cream:       #F7F4D5;
+  --bg:          #1a1a1a;
+
+  --shell-w: 420px;
+  --shell-h: 520px;
+  --screen-w: 245px;
+  --screen-h: 290px;
+  --screen-top: 90px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* =========================================================
+   LAB CHROME (header + debug output)
+   ========================================================= */
+.lab-header {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--cream);
+  font-size: 11px;
+  letter-spacing: 2px;
+  opacity: 0.55;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.lab-out {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(247, 244, 213, 0.08);
+  color: var(--cream);
+  padding: 7px 16px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  letter-spacing: 0.5px;
+  border: 1px solid rgba(247, 244, 213, 0.18);
+  white-space: nowrap;
+}
+
+/* =========================================================
+   SHELL WRAP + SVG SHELL
+   ========================================================= */
+.wrap {
+  position: relative;
+  width: var(--shell-w);
+  height: var(--shell-h);
+}
+
+.shell {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+
+/* =========================================================
+   SCREEN (placeholder for now)
+   ========================================================= */
+.screen {
+  position: absolute;
+  top: var(--screen-top);
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--screen-w);
+  height: var(--screen-h);
+  background: linear-gradient(180deg, var(--cream) 0%, #efe2bb 100%);
+  border-radius: 18px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(160, 108, 99, 0.25);
+}
+.screen-placeholder {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+.screen-placeholder.flash {
+  animation: screenFlash 0.55s ease-out;
+}
+@keyframes screenFlash {
+  0%   { opacity: 1; transform: scale(1.25); color: var(--rose-dark); }
+  60%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.5; transform: scale(1); color: var(--green); }
+}
+
+/* =========================================================
+   D-PAD (working, visible)
+   ========================================================= */
+.dpad {
+  position: absolute;
+  top: 408px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: 24px 24px 24px;
+  grid-template-rows:    24px 24px 24px;
+  gap: 2px;
+  z-index: 11;
+}
+
+.dpad-plate {
+  position: absolute;
+  inset: -10px;
+  background: radial-gradient(circle at 30% 30%, var(--rose-dark), var(--rose-deeper) 75%);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.3),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.08),
+    0 3px 6px rgba(0, 0, 0, 0.4);
+  z-index: 0;
+}
+
+.dpad-btn {
+  position: relative;
+  background: linear-gradient(180deg, var(--rose-light) 0%, var(--rose) 55%, #c08278 100%);
+  border: 2px solid var(--rose-dark);
+  color: white;
+  cursor: pointer;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  padding: 0;
+  box-shadow:
+    0 2px 0 var(--rose-dark),
+    0 3px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+}
+
+.dpad-btn:hover {
+  background: linear-gradient(180deg, #f0c0b8 0%, var(--rose) 55%, #c08278 100%);
+}
+
+.dpad-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 var(--rose-dark),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.dpad-btn:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+
+.dpad-btn.up    { grid-area: 1 / 2; border-radius: 7px 7px 4px 4px; }
+.dpad-btn.left  { grid-area: 2 / 1; border-radius: 7px 4px 4px 7px; }
+.dpad-btn.right { grid-area: 2 / 3; border-radius: 4px 7px 7px 4px; }
+.dpad-btn.down  { grid-area: 3 / 2; border-radius: 4px 4px 7px 7px; }
+
+/* CSS triangle arrows (no font dependency) */
+.arrow {
+  display: block;
+  width: 0;
+  height: 0;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.25));
+}
+.dpad-btn.up    .arrow {
+  border-left:  5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 7px solid white;
+}
+.dpad-btn.down  .arrow {
+  border-left:  5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top:    7px solid white;
+}
+.dpad-btn.left  .arrow {
+  border-top:    5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-right:  7px solid white;
+}
+.dpad-btn.right .arrow {
+  border-top:    5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left:   7px solid white;
+}
+
+.dpad-hub {
+  grid-area: 2 / 2;
+  align-self: center;
+  justify-self: center;
+  width: 11px;
+  height: 11px;
+  background: radial-gradient(circle at 35% 30%, var(--rose-dark), var(--rose-deeper) 80%);
+  border-radius: 50%;
+  z-index: 2;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<div class="lab-header">shell lab — design playground</div>
+
+<div class="wrap">
+
+  <!-- ===== SVG SHELL (egg + waves + screen bezel, NO flowers) ===== -->
+  <svg class="shell" viewBox="0 0 420 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <radialGradient id="rosegrad" cx="42%" cy="32%" r="72%">
+        <stop offset="0%"  stop-color="#F2CFC8"/>
+        <stop offset="35%" stop-color="#E5B5AD"/>
+        <stop offset="75%" stop-color="#D3968C"/>
+        <stop offset="100%" stop-color="#A06C63"/>
+      </radialGradient>
+      <linearGradient id="framegrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%"  stop-color="#A06C63"/>
+        <stop offset="100%" stop-color="#7d534b"/>
+      </linearGradient>
+      <linearGradient id="frameInner" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%"  stop-color="#c08278"/>
+        <stop offset="100%" stop-color="#a06c63"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Egg body (asymmetric, wider toward bottom) -->
+    <path d="M 210 18
+             C 320 18, 395 145, 395 295
+             C 395 445, 315 505, 210 505
+             C 105 505, 25 445, 25 295
+             C 25 145, 100 18, 210 18 Z"
+          fill="url(#rosegrad)"
+          stroke="#A06C63"
+          stroke-width="2.5"/>
+
+    <!-- Subtle inner highlight rim near the top of the egg -->
+    <path d="M 90 80 Q 210 30 330 80"
+          stroke="rgba(255,255,255,0.4)"
+          stroke-width="3"
+          fill="none"
+          stroke-linecap="round"/>
+
+    <!-- Inner screen bezel — matches live screen size (245x290 at top:90) -->
+    <rect x="87" y="90" width="246" height="290" rx="20" ry="20"
+          fill="url(#frameInner)"
+          stroke="url(#framegrad)"
+          stroke-width="6"/>
+    <!-- thin inner highlight stroke for depth -->
+    <rect x="89" y="92" width="242" height="286" rx="18" ry="18"
+          fill="none"
+          stroke="rgba(255,255,255,0.35)"
+          stroke-width="1"/>
+  </svg>
+
+  <!-- ===== SCREEN AREA (placeholder) ===== -->
+  <div class="screen">
+    <div class="screen-placeholder" id="screenPlaceholder">screen</div>
+  </div>
+
+  <!-- ===== D-PAD (real working buttons) ===== -->
+  <div class="dpad" role="navigation" aria-label="d-pad">
+    <span class="dpad-plate" aria-hidden="true"></span>
+    <button class="dpad-btn up"    type="button" data-dir="up"    aria-label="navigate up">
+      <span class="arrow"></span>
+    </button>
+    <button class="dpad-btn right" type="button" data-dir="right" aria-label="navigate right">
+      <span class="arrow"></span>
+    </button>
+    <button class="dpad-btn down"  type="button" data-dir="down"  aria-label="navigate down">
+      <span class="arrow"></span>
+    </button>
+    <button class="dpad-btn left"  type="button" data-dir="left"  aria-label="navigate left">
+      <span class="arrow"></span>
+    </button>
+    <span class="dpad-hub" aria-hidden="true"></span>
+  </div>
+
+</div>
+
+<div class="lab-out" id="labOut">click any d-pad button (or use arrow keys)</div>
+
+<script>
+/* d-pad demo wiring — proves the buttons feel right before porting back to index.html */
+const SCENE_LABELS = {
+  up:    'home',
+  right: 'cafe',
+  down:  'campus',
+  left:  'closet'
+};
+
+const labOut          = document.getElementById('labOut');
+const screenLabel     = document.getElementById('screenPlaceholder');
+
+function trigger(dir) {
+  if (!SCENE_LABELS[dir]) return;
+  labOut.textContent = `${dir.padEnd(5)} -> ${SCENE_LABELS[dir]}`;
+  screenLabel.textContent = SCENE_LABELS[dir];
+  screenLabel.classList.remove('flash');
+  void screenLabel.offsetWidth;
+  screenLabel.classList.add('flash');
+}
+
+document.querySelectorAll('.dpad-btn').forEach(btn => {
+  btn.addEventListener('click', () => trigger(btn.dataset.dir));
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  const map = { ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down', ArrowLeft: 'left' };
+  if (map[e.key]) {
+    e.preventDefault();
+    const btn = document.querySelector(`.dpad-btn.${map[e.key]}`);
+    if (btn) {
+      btn.focus();
+      btn.click();
+    }
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "name": "lil-enaya",
+  "productName": "Lil Enaya",
+  "version": "1.0.0",
+  "description": "A desktop tamagotchi-style virtual pet (My Campus Pal).",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
+  },
+  "build": {
+    "appId": "com.rohaf.lilenaya",
+    "productName": "Lil Enaya",
+    "asar": true,
+    "files": [
+      "index.html",
+      "assets/**/*",
+      "electron/**/*",
+      "package.json",
+      "!game-lab.html",
+      "!shell-lab.html",
+      "!character.png",
+      "!dist/**/*",
+      "!**/.git/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "electron"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "electron/icon.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "electron/icon.png",
+      "category": "public.app-category.entertainment"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lil Enaya"
+    }
+  },
+  "devDependencies": {
+    "electron": "^42.0.0",
+    "electron-builder": "^26.8.1"
+  }
+}
